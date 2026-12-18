@@ -1,0 +1,7 @@
+Exact 2 x 256 Kraus check passed.
+Probability of the all-even outcome = 35/648
+Conditional T infidelity = -sqrt(2)*(1 + 28*sqrt(3))/140 + 1/2 = 5.25997842272869e-7
+15-to-1 error after 0 round(s) = 0.091751709536137
+15-to-1 error after 1 round(s) = 0.036122168629500
+15-to-1 error after 2 round(s) = 0.0018507901838596
+15-to-1 error after 3 round(s) = 2.2313118636539e-7

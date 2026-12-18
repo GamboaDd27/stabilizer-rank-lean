@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the project version and the accompanying preprint when using these results."
+type: software
+title: "A fixed-error criterion for exponential approximate stabilizer rank"
+version: "0.3.0"
+authors:
+  - family-names: "Gamboa Salazar"
+    given-names: "David Fernando"
+    orcid: "https://orcid.org/0009-0002-0052-8764"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - stabilizer rank
+  - quantum information

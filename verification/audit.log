@@ -1,0 +1,257 @@
+'RankTransfer.Instrument.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Instrument.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.parallel_tp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.root_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.independent_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.finite_chi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.near_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Pauli.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Steane.uniform_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Steane.finite_with_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.seed_of_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.build_preparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_pure_near_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Flagged.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Face.output_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Face.error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.face_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RankTransfer.Qubits.TFidelity : Prop :=
+∀ (k : ℕ),
+  0 < k →
+    ∀ (r : ℕ) (w : Pauli.Q k),
+      RankLE (Qubits.Ray k) r w → ‖inner ℂ (copies k Qubits.magic) w‖ ^ 2 * seedWeight k ≤ ↑r * ‖w‖ ^ 2
+def RankTransfer.Qubits.SteaneImplementation : ℕ → Prop :=
+fun d =>
+  ∀ (x : Pauli.Q d),
+    ‖x‖ = 1 →
+      ∀ (w : Pauli.Q 1),
+        Pauli.XZPath x w →
+          w ≠ 0 →
+            ¬Qubits.Ray 1 w →
+              ∃ a b z p,
+                0 ≤ b ∧
+                  b ≤ a ∧
+                    z ^ 2 ≤ b ^ 2 ∧
+                      a ^ 2 + b ^ 2 + z ^ 2 = 1 ∧
+                        a < 1 ∧
+                          0 < p ∧
+                            p ≤ 1 ∧
+                              ∀ (n r : ℕ),
+                                0 < r →
+                                  have B := r * 7 ^ n;
+                                  have u := ((a + b) / 2) ^ 2;
+                                  ∃ Y M,
+                                    IsTP M ∧
+                                      (∀ (k : ℕ),
+                                          ParallelFree (fun x => M) (grouped (Qubits.blocks d) k B) (Qubits.tRays k)) ∧
+                                        prob M (copies B x) true ≤
+                                          Steane.err (Steane.iterate u n) + (1 - p ^ 7 ^ n * Steane.success u n) ^ r
+RankTransfer.Qubits.all_pure (seed : Qubits.TFidelity) (laws : Pauli.Laws Qubits.Ray)
+  (drop : ∀ (d : ℕ), SliceClosed (Qubits.blocks d)) (realize : ∀ (d : ℕ), Qubits.SteaneImplementation d) (d : ℕ) :
+  0 < d →
+    ∀ (x : Pauli.Q d),
+      ‖x‖ = 1 →
+        ¬Qubits.Ray d x →
+          ∃ c,
+            0 < c ∧
+              ∃ m₀,
+                ∀ m ≥ m₀,
+                  ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ ↑(chi (Qubits.blocks d m) δ (copies m x))
+RankTransfer.Qubits.all_pure_near_one (seed : Qubits.TFidelity) (laws : Pauli.Laws Qubits.Ray)
+  (drop : ∀ (d : ℕ), SliceClosed (Qubits.blocks d)) (realize : ∀ (d : ℕ), Qubits.SteaneImplementation d) (d : ℕ) :
+  0 < d →
+    ∀ (x : Pauli.Q d),
+      ‖x‖ = 1 →
+        ¬Qubits.Ray d x →
+          ∃ c α,
+            0 < c ∧
+              0 < α ∧
+                ∃ m₀,
+                  ∀ m ≥ m₀,
+                    ∀ (δ : ℝ),
+                      0 ≤ δ → δ ≤ 1 - Real.exp (-α * ↑m) → 2 ^ (c * ↑m) ≤ ↑(chi (Qubits.blocks d m) δ (copies m x))
+RankTransfer.Qubits.face_bound {x : Pauli.Q 1} (hx : ‖x‖ = 1) (seed : Qubits.TFidelity)
+  (drop : SliceClosed (Qubits.blocks 1)) (run : ∀ (n : ℕ), Nonempty (Face.Runs (Qubits.blocks 1) Qubits.tRays x n))
+  (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hlt : δ < 1) :
+  (1 - δ ^ 2) * (1000048 / 1000000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m x))
+'RankTransfer.Averaging.half_to_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.phaseOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.overlap_from_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.blocks_from_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_of_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.t_nonstabilizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.half_of_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hardness_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RankTransfer.Qubits.THard : Prop :=
+∃ g, 0 < g ∧ ∃ k₀, ∀ k ≥ k₀, 2 ^ (g * ↑k) ≤ ↑(Qubits.halfRank k)
+def RankTransfer.Qubits.AllHard : Prop :=
+∀ (d : ℕ),
+  0 < d →
+    ∀ (x : Pauli.Q d),
+      ‖x‖ = 1 →
+        ¬Qubits.Ray d x →
+          ∃ c,
+            0 < c ∧
+              ∃ m₀,
+                ∀ m ≥ m₀,
+                  ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ ↑(chi (Qubits.blocks d m) δ (copies m x))
+structure RankTransfer.Pauli.Laws (R : Family Bool) : Prop
+number of parameters: 1
+fields:
+  RankTransfer.Pauli.Laws.zero : ∀ (n : ℕ), R n 0
+  RankTransfer.Pauli.Laws.flat : ∀ (n : ℕ) (v : Pauli.Q n),
+      R n v → ∀ (i j : Bits n), v.ofLp i ≠ 0 → v.ofLp j ≠ 0 → ‖v.ofLp i‖ = ‖v.ofLp j‖
+  RankTransfer.Pauli.Laws.size : ∀ (n : ℕ) (v : Pauli.Q n), R n v → v ≠ 0 → ∃ d, (Pauli.supp v).card = 2 ^ d
+  RankTransfer.Pauli.Laws.prepend : ∀ (n : ℕ) (b : Pauli.Q n), R n b → R (n + 1) (Pauli.join 0 b)
+  RankTransfer.Pauli.Laws.product : ∀ (n : ℕ) (a : Pauli.Q n) (z : Bits n) (c : ℂ),
+      R n a → a.ofLp z ≠ 0 → R 1 (Pauli.qubit (a.ofLp z) (c * a.ofLp z)) → R (n + 1) (Pauli.join a (c • a))
+  RankTransfer.Pauli.Laws.copyBit : ∀ (n : ℕ) (a b : Pauli.Q n) (i : Fin n),
+      (∀ (w : Bits n), a.ofLp w ≠ 0 → w i = false) →
+        (∀ (w : Bits n), b.ofLp w ≠ 0 → w i = true) → R n (a + b) → R (n + 1) (Pauli.join a b)
+  RankTransfer.Pauli.Laws.normalize : ∀ (n : ℕ) (a : Pauli.Q n),
+      R n a →
+        a ≠ 0 →
+          ∃ U,
+            (∀ (v : Ket (Words n Bool)), R n v ↔ R n (U v)) ∧
+              (∀ (v w : Pauli.Q n), R (n + 1) (Pauli.join v w) ↔ R (n + 1) (Pauli.join (U v) (U w))) ∧
+                (U a).ofLp (zeroWord n) ≠ 0 ∧ ∀ (z : Bits n), z ≠ zeroWord n → (U a).ofLp z = 0
+constructor:
+  RankTransfer.Pauli.Laws.mk {R : Family Bool} (zero : ∀ (n : ℕ), R n 0)
+    (flat : ∀ (n : ℕ) (v : Pauli.Q n), R n v → ∀ (i j : Bits n), v.ofLp i ≠ 0 → v.ofLp j ≠ 0 → ‖v.ofLp i‖ = ‖v.ofLp j‖)
+    (size : ∀ (n : ℕ) (v : Pauli.Q n), R n v → v ≠ 0 → ∃ d, (Pauli.supp v).card = 2 ^ d)
+    (prepend : ∀ (n : ℕ) (b : Pauli.Q n), R n b → R (n + 1) (Pauli.join 0 b))
+    (product :
+      ∀ (n : ℕ) (a : Pauli.Q n) (z : Bits n) (c : ℂ),
+        R n a → a.ofLp z ≠ 0 → R 1 (Pauli.qubit (a.ofLp z) (c * a.ofLp z)) → R (n + 1) (Pauli.join a (c • a)))
+    (copyBit :
+      ∀ (n : ℕ) (a b : Pauli.Q n) (i : Fin n),
+        (∀ (w : Bits n), a.ofLp w ≠ 0 → w i = false) →
+          (∀ (w : Bits n), b.ofLp w ≠ 0 → w i = true) → R n (a + b) → R (n + 1) (Pauli.join a b))
+    (normalize :
+      ∀ (n : ℕ) (a : Pauli.Q n),
+        R n a →
+          a ≠ 0 →
+            ∃ U,
+              (∀ (v : Ket (Words n Bool)), R n v ↔ R n (U v)) ∧
+                (∀ (v w : Pauli.Q n), R (n + 1) (Pauli.join v w) ↔ R (n + 1) (Pauli.join (U v) (U w))) ∧
+                  (U a).ofLp (zeroWord n) ≠ 0 ∧ ∀ (z : Bits n), z ≠ zeroWord n → (U a).ofLp z = 0) :
+    Pauli.Laws R
+def RankTransfer.SliceClosed : {A : Type} → Family A → Prop :=
+fun {A} S => ∀ (n l : ℕ) (z : Words l A) (v : Ket (Words (n + l) A)), S (n + l) v → S n ((slice z) v)
+RankTransfer.Qubits.hardness_iff (laws : Pauli.Laws Qubits.Ray) (drop : ∀ (d : ℕ), SliceClosed (Qubits.blocks d))
+  (realize : ∀ (d : ℕ), Qubits.SteaneImplementation d) : Qubits.THard ↔ Qubits.AllHard
+'RankTransfer.Concentration.branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.ccz_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_ccz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_ccz_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.separated_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.continuous_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.local_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.finite_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.hit_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.many_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.positive_to_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.uniform_to_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.product_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.local_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.product_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.exponential_to_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.product_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RankTransfer.Concentration.CCZFidelity : Prop :=
+Concentration.Fidelity (Qubits.blocks 3) Concentration.ccz Concentration.qCCZ
+def RankTransfer.Concentration.Fidelity : {B : Type} → [Fintype B] → Family B → Ket B → ℝ → Prop :=
+fun {B} [Fintype B] T τ q =>
+  ∀ (j : ℕ),
+    0 < j → ∀ (r : ℕ) (v : Ket (Words j B)), RankLE (T j) r v → ‖inner ℂ (copies j τ) v‖ ^ 2 ≤ ↑r * q ^ j * ‖v‖ ^ 2
+def RankTransfer.Concentration.FaceTrials : Prop :=
+∀ (n : ℕ),
+  Nonempty
+    (Concentration.Runs (Qubits.blocks 1) (Qubits.blocks 3) Concentration.faceKet Concentration.ccz 8 n
+      (Concentration.success8 (√3 / 3) (√3 / 3) (√3 / 3)))
+structure RankTransfer.Concentration.Runs {A B : Type} [Fintype A] [Fintype B] (S : Family A) (T : Family B) (x : Ket A)
+  (τ : Ket B) (b n : ℕ) (p : ℝ) : Type
+number of parameters: 11
+fields:
+  RankTransfer.Concentration.Runs.outcomes : ℕ
+  RankTransfer.Concentration.Runs.ok : Fin self.outcomes → Bool
+  RankTransfer.Concentration.Runs.prob : Fin self.outcomes → ℝ
+  RankTransfer.Concentration.Runs.total : ∑ i, self.prob i = 1
+  RankTransfer.Concentration.Runs.success : (∑ i, if self.ok i = true then self.prob i else 0) = p
+  RankTransfer.Concentration.Runs.K : (y : Words n (Fin self.outcomes)) →
+      Ket (Words (n * b) A) →ₗ[ℂ] Ket (Words (Flagged.count self.ok y) B)
+  RankTransfer.Concentration.Runs.complete : ∀ (v : Ket (Words (n * b) A)), ∑ y, ‖(self.K y) v‖ ^ 2 = ‖v‖ ^ 2
+  RankTransfer.Concentration.Runs.free : ∀ (y : Words n (Fin self.outcomes)) (s : Ket (Words (n * b) A)),
+      S (n * b) s → T (Flagged.count self.ok y) ((self.K y) s)
+  RankTransfer.Concentration.Runs.law : ∀ (y : Words n (Fin self.outcomes)),
+      ‖(self.K y) (copies (n * b) x)‖ ^ 2 = ∏ i, self.prob (y i)
+  RankTransfer.Concentration.Runs.out : ∀ (y : Words n (Fin self.outcomes)),
+      ∃ c, (self.K y) (copies (n * b) x) = c • copies (Flagged.count self.ok y) τ
+constructor:
+  RankTransfer.Concentration.Runs.mk {A B : Type} [Fintype A] [Fintype B] {S : Family A} {T : Family B} {x : Ket A}
+    {τ : Ket B} {b n : ℕ} {p : ℝ} (outcomes : ℕ) (ok : Fin outcomes → Bool) (prob : Fin outcomes → ℝ)
+    (total : ∑ i, prob i = 1) (success : (∑ i, if ok i = true then prob i else 0) = p)
+    (K : (y : Words n (Fin outcomes)) → Ket (Words (n * b) A) →ₗ[ℂ] Ket (Words (Flagged.count ok y) B))
+    (complete : ∀ (v : Ket (Words (n * b) A)), ∑ y, ‖(K y) v‖ ^ 2 = ‖v‖ ^ 2)
+    (free : ∀ (y : Words n (Fin outcomes)) (s : Ket (Words (n * b) A)), S (n * b) s → T (Flagged.count ok y) ((K y) s))
+    (law : ∀ (y : Words n (Fin outcomes)), ‖(K y) (copies (n * b) x)‖ ^ 2 = ∏ i, prob (y i))
+    (out : ∀ (y : Words n (Fin outcomes)), ∃ c, (K y) (copies (n * b) x) = c • copies (Flagged.count ok y) τ) :
+    Concentration.Runs S T x τ b n p
+def RankTransfer.Concentration.faceBase : ℝ :=
+(1 - 8 / 27 * (1 - Concentration.qCCZ))⁻¹
+def RankTransfer.Concentration.qCCZ : ℝ :=
+(2 ^ (13612 / 1000000))⁻¹
+RankTransfer.Concentration.face_ccz_bound (seed : Concentration.CCZFidelity) (drop : SliceClosed (Qubits.blocks 1))
+  (protocol : Concentration.FaceTrials) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hlt : δ < 1) :
+  (1 - δ ^ 2) * Concentration.faceBase ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))
+RankTransfer.Concentration.face_ccz_floor (seed : Concentration.CCZFidelity) (drop : SliceClosed (Qubits.blocks 1))
+  (protocol : Concentration.FaceTrials) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hlt : δ < 1) :
+  (1 - δ ^ 2) * (100279 / 100000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))
+def RankTransfer.Products.RestrictionClosed : {A : Type} → Family A → Prop :=
+fun {A} S =>
+  ∀ {m k l : ℕ} (e : Fin k ⊕ Fin l ≃ Fin m) (z : Words l A) (v : Ket (Words m A)),
+    S m v → S k ((Products.fixRest e z) v)
+structure RankTransfer.Products.BasisLaws (d : ℕ) : Prop
+number of parameters: 1
+fields:
+  RankTransfer.Products.BasisLaws.nearest : ∀ (x : Pauli.Q d),
+      ‖x‖ = 1 → ∃ B, (∀ (z : Bits d), Qubits.Ray d (B z)) ∧ ‖inner ℂ (B (zeroWord d)) x‖ ^ 2 = 1 - Products.gap x
+  RankTransfer.Products.BasisLaws.product : ∀ (m : ℕ) (v : Fin m → Pauli.Q d),
+      (∀ (i : Fin m), Qubits.Ray d (v i)) → Qubits.blocks d m (tensor v)
+constructor:
+  RankTransfer.Products.BasisLaws.mk {d : ℕ}
+    (nearest :
+      ∀ (x : Pauli.Q d),
+        ‖x‖ = 1 → ∃ B, (∀ (z : Bits d), Qubits.Ray d (B z)) ∧ ‖inner ℂ (B (zeroWord d)) x‖ ^ 2 = 1 - Products.gap x)
+    (product : ∀ (m : ℕ) (v : Fin m → Pauli.Q d), (∀ (i : Fin m), Qubits.Ray d (v i)) → Qubits.blocks d m (tensor v)) :
+    Products.BasisLaws d
+def RankTransfer.Products.gap : {d : ℕ} → Pauli.Q d → ℝ :=
+fun {d} x => 1 - ⨆ s, ‖inner ℂ (↑s) x‖ ^ 2
+def RankTransfer.Products.PositiveGap : {d : ℕ} → Products.Rows d → Prop :=
+fun {d} u => ∃ a, 0 < a ∧ ∃ m₀, ∀ m ≥ m₀, a * ↑m ≤ ∑ i, Products.gap (u m i)
+def RankTransfer.Products.Exponential : {d : ℕ} → Products.Rows d → ℝ → Prop :=
+fun {d} u δ => ∃ c, 0 < c ∧ ∃ m₀, ∀ m ≥ m₀, 2 ^ (c * ↑m) ≤ Products.rankAt u m δ
+def RankTransfer.Products.UniformGrowth : {d : ℕ} → Products.Rows d → Prop :=
+fun {d} u => ∃ c, 0 < c ∧ ∃ m₀, ∀ m ≥ m₀, ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ Products.rankAt u m δ
+RankTransfer.Products.product_upper {d m : ℕ} {δ t : ℝ} (frames : Products.BasisLaws d) (u : Fin m → Pauli.Q d)
+  (hu : ∀ (i : Fin m), ‖u i‖ = 1) (hd : 0 < δ) (ht : 0 < t) :
+  δ ^ 2 * ↑(chi (Qubits.blocks d m) δ (tensor u)) ≤ Real.exp (↑m * t + Products.dim d / t * ∑ i, Products.gap (u i))
+RankTransfer.Products.exponential_to_gap {d : ℕ} {δ : ℝ} (frames : Products.BasisLaws d) (u : Products.Rows d)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hd : 0 < δ) (h : Products.Exponential u δ) : Products.PositiveGap u
+RankTransfer.Products.positive_to_uniform {d : ℕ} (hd : 0 < d) (laws : Pauli.Laws Qubits.Ray)
+  (drop : Products.RestrictionClosed (Qubits.blocks d)) (realize : Qubits.SteaneImplementation d) (hard : Qubits.THard)
+  (u : Products.Rows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (pos : Products.PositiveGap u) :
+  Products.UniformGrowth u
+RankTransfer.Products.product_criterion {d : ℕ} {δ : ℝ} (hd : 0 < d) (laws : Pauli.Laws Qubits.Ray)
+  (drop : Products.RestrictionClosed (Qubits.blocks d)) (realize : Qubits.SteaneImplementation d)
+  (frames : Products.BasisLaws d) (hard : Qubits.THard) (u : Products.Rows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1)
+  (hδ : 0 < δ) (hl : δ < 1) : Products.Exponential u δ ↔ Products.PositiveGap u
