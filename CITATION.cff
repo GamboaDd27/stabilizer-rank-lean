@@ -3,6 +3,7 @@ message: "Please cite the project version and the accompanying preprint when usi
 type: software
 title: "A fixed-error criterion for exponential approximate stabilizer rank"
 version: "0.3.0"
+repository-code: "https://github.com/GamboaDd27/stabilizer-rank-lean"
 authors:
   - family-names: "Gamboa Salazar"
     given-names: "David Fernando"

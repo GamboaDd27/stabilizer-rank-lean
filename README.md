@@ -1,67 +1,79 @@
 # A fixed-error criterion for exponential approximate stabilizer rank
 
-**David Fernando Gamboa Salazar** · [ORCID 0009-0002-0052-8764](https://orcid.org/0009-0002-0052-8764) · Lean 4.37.0 · mathlib v4.37.0
+**David Fernando Gamboa Salazar** · [ORCID 0009-0002-0052-8764](https://orcid.org/0009-0002-0052-8764) · 18 December 2026
 
-How much would it take to prove exponential approximate stabilizer rank for every fixed pure non-stabilizer state? The reduction in this repository shows that it suffices to handle powers of one qubit at a single error.
+[![Verify](https://github.com/GamboaDd27/stabilizer-rank-lean/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/GamboaDd27/stabilizer-rank-lean/actions/workflows/verify.yml)
+[![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-24557a)](lean-toolchain)
+[![mathlib v4.37.0](https://img.shields.io/badge/mathlib-v4.37.0-24557a)](lakefile.toml)
 
-## Main statement
+**[Read the paper](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Proof guide](PROOF-PATH.md) · [Assumptions](ASSUMPTIONS.md) · [Verify locally](#verification)**
 
-[RankTransfer.Qubits.hardness_iff](RankTransfer/Equivalence.lean) proves an equivalence under three explicit hypotheses. Both propositions are defined in [FromHalf.lean](RankTransfer/FromHalf.lean).
+How many stabilizer states does it take to approximate a product of pure quantum states? For repeated copies of a fixed non-stabilizer state, it suffices to establish exponential growth for powers of $|T\rangle$ at Euclidean error $1/2$. Under the same hypothesis, an average overlap criterion determines when exponential growth persists even if every factor is different.
 
-- **THard** means that some $\gamma>0$ satisfies $\chi_{1/2}(|T\rangle^{\otimes k})\ge 2^{\gamma k}$ for all sufficiently large $k$.
-- **AllHard** means that for each fixed pure non-stabilizer state $\Phi$ on a finite positive number of qubits, some $c_\Phi>0$ satisfies the following inequality for all sufficiently large $m$ and all $0\le\delta<1$.
+## Main results
+
+The approximate stabilizer rank $\chi_\delta(x)$ is the fewest stabilizer states whose complex span contains a vector within Euclidean distance $\delta$ of $x$. That vector may be unnormalized.
+
+**Repeated inputs.** Theorem 1 relates two statements. The first says that approximating $k$ copies of $|T\rangle$ at error $1/2$ requires exponentially many stabilizer states. The second says that for every fixed pure non-stabilizer state $\Phi$ on a finite register there is a constant $c_\Phi>0$ such that for all sufficiently large $m$ and all $0\leq\delta<1$,
 
 $$
-\chi_\delta(\Phi^{\otimes m}) \ge (1-\delta^2)\,2^{c_\Phi m}.
+\chi_\delta(\Phi^{\otimes m}) \geq (1-\delta^2)\cdot 2^{c_\Phi m}.
 $$
 
-Here $|T\rangle=(|0\rangle+e^{i\pi/4}|1\rangle)/\sqrt{2}$. The error is Euclidean distance to a vector in a span of stabilizer states. The approximating vector can be unnormalized.
+Lean proves the **equivalence** given the structural and circuit hypotheses below. To infer the second statement by this route, one must supply a proof of the first.
 
-The equivalence does not establish either proposition on its own. It uses no tensor-geometry estimate. The key inequality tests all output basis vectors and sums over every classical outcome. For independent outputs with errors $p_i$ in the translated $T$ basis, the resulting penalty is $\prod_i(1+2\sqrt{p_i(1-p_i)})$. A sufficiently small constant error per output preserves an exponential lower bound.
+**Different inputs.** For each pure block, take one minus its largest squared overlap with a normalized stabilizer state. Under the $T$-state hypothesis, Theorem 2 says that at any fixed $0<\delta<1$, approximate rank grows exponentially in the number of blocks exactly when the average of these gaps stays bounded away from zero. The blocks have bounded size and may be internally entangled. The approximating stabilizers may be entangled across all blocks.
 
-## Fixed-error equivalence and its hypotheses
+For example, a fixed positive fraction of blocks uniformly separated from stabilizers suffices, even if all other blocks are stabilizers. When the mean gap tends to zero, the paper gives subexponential approximations at every fixed positive error **without a hardness assumption**.
+
+## Paper and Lean
+
+The formalization covers selected parts of the paper. Each declaration below is in the `RankTransfer` namespace. The links open the corresponding proofs.
+
+| Paper | Lean declaration | Scope |
+| --- | --- | --- |
+| [Theorem 1](paper/main.tex#L69) · Fixed-error equivalence | [`Qubits.hardness_iff`](RankTransfer/Equivalence.lean#L65) | Stabilizer laws, slicing and Steane implementation |
+| [Theorem 2](paper/main.tex#L91) · Product criterion | [`Products.product_criterion`](RankTransfer/ProductCriterion.lean#L70) | Fixed block width, both directions |
+| [Section 6.1](paper/main.tex#L271) · Positive gap implies growth | [`Products.positive_to_uniform`](RankTransfer/Density.lean#L96) | Uses $T$ hardness and the preparation hypotheses |
+| [Section 6.2](paper/main.tex#L278) · Growth implies positive gap | [`Products.exponential_to_gap`](RankTransfer/ProductCriterion.lean#L41) | Uses the basis laws alone |
+| [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor`](RankTransfer/Concentration.lean#L182) | Factor $1.00279$ per eight copies under the CCZ inputs |
+| [Proposition 10](paper/main.tex#L327) · Parity construction | [`Qubits.face_bound`](RankTransfer/Assembly.lean#L73) | Factor $1.000048$ per eight copies under the $T$ overlap and circuit inputs |
+
+[Section 9](paper/main.tex#L359) describes the formalization boundary. The paper gives the padding argument for varying block widths, the alternative qubit equalization argument and the catalytic proof. The gate-level derivations and external overlap estimates remain outside Lean.
+
+## Verification
+
+With [elan](https://github.com/leanprover/elan), Git, Bash and Python 3 installed, run the following commands. The first build downloads the pinned toolchain, dependencies and mathlib cache.
+
+~~~sh
+git clone https://github.com/GamboaDd27/stabilizer-rank-lean.git
+cd stabilizer-rank-lean
+bash verify.sh
+~~~
+
+The script builds with warnings treated as errors, checks [52 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [five restated results and two examples](verification/Statements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
+
+<details>
+<summary>Inspect the central theorems in Lean</summary>
 
 ~~~lean
 import RankTransfer
 open RankTransfer
+
 #check Qubits.hardness_iff
 #print Qubits.THard
 #print Qubits.AllHard
+#check Products.product_criterion
+#check Products.exponential_to_gap
+#print axioms Products.product_criterion
 ~~~
 
-The following hypotheses are arguments to `Qubits.hardness_iff`. Their derivations from primitive gates are outside this Lean development.
+For the full list, run `lake env lean Audit.lean` after building the project.
 
-| Argument | Required fact | Definition |
-| --- | --- | --- |
-| `laws` | Stabilizer support sizes, equal magnitudes, closure under elementary constructions and normalization by a Clifford | [Pauli.Laws](RankTransfer/Pauli.lean) |
-| `drop` | Fixing computational outcomes on discarded registers preserves stabilizer rays, including zero | [SliceClosed](RankTransfer/Grouping.lean) |
-| `realize` | Complete branch maps for finite Steane trees with retries, the specified error bound and stabilizer preservation under parallel use | [SteaneImplementation](RankTransfer/Assembly.lean) |
+</details>
 
-The numerical theorems `Qubits.all_pure` and `Qubits.all_pure_near_one` additionally take `TFidelity`, an external overlap estimate from [Labib and Russo](https://arxiv.org/abs/2612.22763).
-
-## Products of different pure states
-
-[Products.product_criterion](RankTransfer/ProductCriterion.lean) treats a family of rows of pure states, all with the same fixed positive block width. For a block $x$ let $h(x)$ be one minus the largest squared overlap with a unit stabilizer. Under the T-state hypothesis and the structural and circuit inputs below, for each fixed $0<\delta<1$ the rank grows exponentially exactly when the mean of $h$ is eventually bounded below by a positive constant. Individual blocks can be stabilizer states.
-
-The forward construction uses [selection](RankTransfer/Selection.lean), a [compact cover](RankTransfer/Neighborhoods.lean) and a [counting argument](RankTransfer/Density.lean). It requires `Pauli.Laws`, `SteaneImplementation` and `Products.RestrictionClosed`, the extension of computational slicing to arbitrary choices of retained wires. The converse uses only `Products.BasisLaws` for nearest stabilizer bases and tensor closure. It proves a finite [truncation bound](RankTransfer/Truncation.lean) without any T-state hypothesis. Padding different block widths to a common width is justified in the paper.
-
-## Two eight-copy estimates
-
-[Concentration.face_ccz_floor](RankTransfer/Concentration.lean) proves the factor $1.00279^{\lfloor m/8\rfloor}$ times $1-\delta^2$. It assumes `CCZFidelity` from [Labib and Russo, Theorem 1](https://arxiv.org/abs/2612.22763v1), computational slicing and `FaceTrials` for the instrument of [Rizzo and Leone, Theorem 2](https://arxiv.org/abs/2608.13376v2). Lean verifies the success formula evaluated at the face-center coordinates, the random success count transfer, and the rational floor on the exact base. The concentration circuit itself is an external input.
-
-The separate parity result `Qubits.face_bound` uses `TFidelity`, computational slicing and `Face.Runs`. The Python check covers the parity circuit's successful branch. Both gate-level circuit realizations and the alternative proof via [Gidney and Fowler's catalyst](https://arxiv.org/abs/1812.01238) remain outside Lean. For related exact and small-error bounds see [Jack Ryan, Hexagon 2612.01669v1](https://hexagonmath.org/2612.01669v1).
-
-## Reproduce the checks
-
-Install [elan](https://github.com/leanprover/elan), Git, Bash and Python 3. The first run needs network access for the Lean toolchain, pinned dependencies and mathlib cache. Run from the repository root.
-
-~~~sh
-bash verify.sh
-~~~
-
-This builds the library with warnings treated as errors, runs [Audit.lean](Audit.lean) and checks 52 declarations against the allowlist `propext`, `Classical.choice` and `Quot.sound`. The audit checks axioms used by the proof terms. Mathematical hypotheses remain visible in theorem types. To inspect them directly after building, run `lake env lean Audit.lean`.
-
-The separate symbolic check uses Python 3.12 and the pinned packages in [requirements.txt](requirements.txt).
+<details>
+<summary>Reproduce the independent parity calculation with Python 3.12</summary>
 
 ~~~sh
 python3 -m venv .venv
@@ -69,22 +81,32 @@ python3 -m venv .venv
 .venv/bin/python check_face.py
 ~~~
 
-It constructs the $2\times256$ Kraus matrix for eight copies of the face-center state and verifies an exact acceptance probability $35/648$ and conditional infidelity $(1-(28\sqrt3+1)/(35\sqrt2))/2$. The final four lines give an independent numerical comparison with the 15-to-1 recurrence.
+[The script](check_face.py) constructs the $2\times256$ Kraus matrix for the successful branch of the parity circuit. It checks the exact acceptance probability $35/648$ and the conditional infidelity. See the [recorded output](verification/face.log). The complete instrument remains a hypothesis of the Lean theorem.
 
-[Verification logs](verification/) record a local build using mirrors of the pinned sources, the axiom report and the independent calculation. The standard build uses the committed Git manifest. For local mirrors only, `LEAN_PACKAGE_OVERRIDE` may point to a Lake package override with the same revisions. The [GitHub workflow](.github/workflows/verify.yml) runs the Lean and Python checks in separate jobs.
+</details>
 
-## Additional module guide
+## Documentation
 
-| Topic | Modules |
-| --- | --- |
-| Rank, approximation and transfer through an instrument | [Core](RankTransfer/Core.lean) |
-| Independent blocks, probabilities, grouping and rates | [Tensor](RankTransfer/Tensor.lean), [Grouping](RankTransfer/Grouping.lean), [Rate](RankTransfer/Rate.lean), [Universal](RankTransfer/Universal.lean) |
-| Stabilizer rays, reduction by single-qubit measurements and preparation | [Qubits](RankTransfer/Qubits.lean), [Pauli](RankTransfer/Pauli.lean), [Steane](RankTransfer/Steane.lean), [Assembly](RankTransfer/Assembly.lean) |
-| Clifford averaging, overlap and the two implications | [Averaging](RankTransfer/Averaging.lean), [Reflections](RankTransfer/Reflections.lean), [FromHalf](RankTransfer/FromHalf.lean), [Equivalence](RankTransfer/Equivalence.lean) |
-| Variable numbers of successes and the face-center bound | [Flagged](RankTransfer/Flagged.lean), [Face](RankTransfer/Face.lean), [check_face.py](check_face.py) |
+- [Proof guide](PROOF-PATH.md) follows the argument from all measurement outcomes to the two main theorems.
+- [Assumptions](ASSUMPTIONS.md) identifies the inputs required by each result.
+- [Verification guide](verification/README.md) explains the statement checks and optional comparison between revisions.
+- [Attribution](ATTRIBUTION.md) connects the paper to prior work and describes AI assistance.
+- [Release notes](RELEASE.md) describe the changes in v0.3.0.
 
-## Background and attribution
+## Citation
 
-The argument uses the stabilizer normal form of [Dehaene and De Moor](https://arxiv.org/abs/quant-ph/0304125), [Reichardt's distillation protocol](https://arxiv.org/abs/quant-ph/0411036) and Clifford averaging as developed by [Kalra and Sinha](https://arxiv.org/abs/2503.04101) and [Labib and Russo](https://arxiv.org/abs/2612.22763).
+The following entry cites the software. For the mathematical argument, cite the accompanying [manuscript](paper/main.pdf) as well.
 
-OpenAI ChatGPT and Codex contributed substantially to the mathematical arguments, the eight-copy construction, implementation, literature search, testing and drafting. See [CITATION.cff](CITATION.cff) for authorship and version information. The code is distributed under [Apache-2.0](LICENSE).
+~~~bibtex
+@software{GamboaSalazar2026StabilizerRank,
+  author  = {Gamboa Salazar, David Fernando},
+  title   = {A fixed-error criterion for exponential approximate stabilizer rank},
+  year    = {2026},
+  version = {0.3.0},
+  url     = {https://github.com/GamboaDd27/stabilizer-rank-lean}
+}
+~~~
+
+[Machine-readable citation](CITATION.cff) · [Apache-2.0 code license](LICENSE)
+
+OpenAI ChatGPT and Codex contributed substantially to the mathematical arguments, code, verification and writing. [Details and references](ATTRIBUTION.md).

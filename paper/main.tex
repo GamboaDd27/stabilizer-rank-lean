@@ -1,0 +1,391 @@
+% Self-contained source. Run pdfLaTeX at least twice.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[letterpaper,left=1.02in,right=1.02in,top=1.08in,bottom=1.04in,headheight=15pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{132A40}
+\definecolor{accent}{HTML}{00675F}
+\definecolor{quiet}{HTML}{445A6B}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+pdftitle={A fixed-error criterion for exponential approximate stabilizer rank},
+pdfauthor={David Fernando Gamboa Salazar},pdfsubject={Quantum information and computational complexity}]{hyperref}
+\pdfstringdefDisableCommands{\def\T{T}\def\F{F}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{quiet}Approximate stabilizer rank}
+\fancyhead[R]{\small\sffamily\color{quiet}D. F. Gamboa Salazar}
+\fancyfoot[C]{\small\sffamily\color{quiet}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\sffamily\color{quiet}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\large\bfseries\sffamily\color{ink}}{\color{accent}\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{ink}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlist{nosep,leftmargin=2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\linespread{1.065}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\T}{\ket{T}}
+\newcommand{\F}{\ket{F}}
+\newcommand{\tk}{t_k}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\id}{\mathrm{I}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/#1}{Hexagon #1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\cc}{\ket{\mathrm{CCZ}}}
+\begin{document}
+\thispagestyle{first}
+\noindent{\small\sffamily\bfseries\color{accent}QUANTUM INFORMATION\hfill 18 DECEMBER 2026}\par
+\vspace{10pt}
+{\noindent\raggedright\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont
+A fixed-error criterion for exponential\\ approximate stabilizer rank\par}
+\vspace{6pt}
+\noindent\textbf{David Fernando Gamboa Salazar}\quad
+{\small\sffamily\href{https://orcid.org/0009-0002-0052-8764}{ORCID 0009-0002-0052-8764}}\par
+\vspace{9pt}
+\noindent\textbf{Abstract.}
+We reduce exponential approximate stabilizer rank for every fixed pure non-stabilizer state to the same question for powers of the $T$ state at Euclidean error $1/2$. Assuming this single bound, we characterize products of different pure states on blocks of bounded size. At each fixed error strictly between zero and one, their rank grows exponentially in the number of blocks exactly when the mean infidelity to a nearest stabilizer stays bounded away from zero. The necessity direction is unconditional. The proof tests a full output basis and tolerates a constant error per preparation. We also combine Rizzo and Leone's exact concentration protocol with a CCZ overlap estimate of Labib and Russo to give an explicit conditional exponent. We state the scope of a partial Lean formalization.
+
+\section{The criterion}
+A stabilizer state is a Clifford image of a computational basis vector. Write $\chi(v)$ for the minimum number of stabilizer states whose complex span contains $v$, with $\chi(0)=0$. For a unit vector $x$ define
+\[
+ \chi_\delta(x)=\min_{\norm{x-v}_2\leq\delta}\chi(v),\qquad
+ \T=\frac{\ket0+e^{i\pi/4}\ket1}{\sqrt2},\qquad t_k=\T^{\otimes k}.
+\]
+There is no normalization constraint on $v$. All state vectors in the statements below are normalized unless specified otherwise.
+\begin{thm}[Fixed-error criterion]\label{thm:main}
+The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=4pt]
+\item\label{cond:t} There is a $\gamma>0$ such that $\chi_{1/2}(t_k)\ge 2^{\gamma k}$ for all sufficiently large $k$.
+\item\label{cond:all} For every fixed $d\ge1$ and pure non-stabilizer state $\Phi$ on $d$ qubits there are $c_\Phi>0$ and $m_\Phi$ such that for all $m\ge m_\Phi$ and $0\le\delta<1$,
+\begin{equation}\label{eq:main}
+ \chi_\delta(\Phi^{\otimes m})\ \ge\ (1-\delta^2)\,2^{c_\Phi m}.
+\end{equation}
+\end{enumerate}
+\end{thm}
+\smallskip\noindent
+\noindent A single exponentially small success probability cannot support the reduction at fixed error. Instead, we bound the contribution of all outcomes together. This also permits local preparations that work on a neighborhood of each pure state. The next theorem uses that flexibility when no two input states need coincide.
+
+\newpage
+\subsection{Products of different pure states}\label{sec:statement}
+Fix $D\ge 1$. For each $m$, consider $X_m=\bigotimes_{i=1}^m\psi_{m,i}$, where each factor is a pure state on between one and $D$ qubits. The factors can change with $m$ and may have entanglement within each block. Let $\mathcal S_d^1$ denote the normalized stabilizer states on $d$ qubits. For $\psi$ on $d$ qubits, put
+\begin{equation}\label{eq:mean}
+ h(\psi)=1-\max_{s\in\mathcal S_d^1}|\ip{s}{\psi}|^2,\qquad
+ \bar h_m=\frac1m\sum_{i=1}^m h(\psi_{m,i}).
+\end{equation}
+The maximum exists since there are finitely many stabilizer rays at each fixed width.
+
+\begin{thm}[Average infidelity criterion]\label{thm:products}
+Assume Theorem~\ref{thm:main}\textup{(i)}. For every such family and every fixed $0<\delta<1$,
+\begin{equation}\label{eq:criterion}
+ \chi_\delta(X_m)=2^{\Omega(m)}
+ \quad\Longleftrightarrow\quad
+ \liminf_{m\to\infty}\bar h_m>0.
+\end{equation}
+If $\bar h_m\ge a>0$ eventually, a single $c>0$ works for all sufficiently large $m$ and all $0\le\delta<1$ in
+$\chi_\delta(X_m)\ge(1-\delta^2)2^{cm}$.
+The exponent can depend on $a,D$ and $\gamma$. The implication from exponential rank at positive error to positive lower limit holds without \textup{(i)}.
+\end{thm}
+
+For a qubit with Bloch vector $(x,y,z)$ one has $h=(1-\max\{|x|,|y|,|z|\})/2$. Thus a positive fraction of factors at a fixed separation suffices. All remaining factors may be stabilizer states. Conversely, even if every factor is non-stabilizer, a vanishing mean admits subexponential approximations at every fixed positive error. The exclusion of zero error in \eqref{eq:criterion} matters.
+
+\subsection{Relation to earlier results}
+Sinha and Lovitz \cite{SL} obtain a nearly quadratic approximate-rank bound for powers of arbitrary non-stabilizer qubits. Liu and Zhou \cite{LZ} treat exact rank for products of pure non-stabilizer states. Ryan \cite{Ryan} treats exact rank for repeated finite-register inputs and conditional approximate bounds for $T$ and CCZ that yield exponential growth at exponentially small error. The approximate $T$-state estimates in \cite{LR,LD,LZ2} use tensor geometry. Theorems~\ref{thm:main} and~\ref{thm:products} apply to any proof of \textup{(i)}.
+
+Reichardt \cite{R} gives the pure-state reduction and distillation ingredients. Rizzo and Leone \cite{RL} obtain exact CCZ concentration from identical pure qubits. Section~\ref{sec:exact} explains how their protocol already gives another route to the repeated-input implication, using a catalyst. For arbitrary products, closeness of the factors in a group is enough for our argument. We use this in Section~\ref{sec:productproof}.
+
+\newpage
+\section{Transferring a bound through all outcomes}\label{sec:test}
+A finite stabilizer instrument has branch maps $K_y$ with
+$\sum_y K_y^\dagger K_y=\id$. Include in $y$ all classical coins, measurement results and computational measurements of discarded registers. Operations may attach stabilizer ancillas and condition subsequent Clifford operations on earlier outcomes. At fixed $y$, a stabilizer state is sent to zero or a scalar multiple of a stabilizer state by the usual measurement rules \cite{AG,DDM}. Thus
+\begin{equation}\label{eq:free}
+ \chi(K_yv)\leq\chi(v)
+\end{equation}
+even when the stabilizers in a decomposition are entangled across the input blocks.
+
+\begin{lem}[Transfer in an orthonormal basis]\label{lem:whole}
+Let $\{b_a\}$ be an orthonormal output basis. Suppose $q\ge0$ and, for every index $a$ and every output vector $w$,
+\[
+ |\ip{b_a}{w}|^2\le q\,\chi(w)\norm w^2.
+\]
+For a unit input $x$, put $P(a)=\sum_y|\ip{b_a}{K_yx}|^2$. Then
+\begin{equation}\label{eq:whole}
+ 1-\delta^2\leq \chi_\delta(x)\,q\left(\sum_a\sqrt{P(a)}\right)^2 .
+\end{equation}
+\end{lem}
+\begin{proof}
+Write $A_a v=(\ip{b_a}{K_yv})_y$, taking inner products linear in their second arguments. Parseval and completeness give $\sum_a\norm{A_a v}^2=\norm v^2$ for all $v$. Choose $v$ of rank $r=\chi_\delta(x)$ at distance at most $\delta$ from $x$. By \eqref{eq:free}, $b'_a=\norm{A_av}\le\sqrt{rq}\,\norm v$. The reverse triangle inequality gives
+\begin{align*}
+ \delta^2&\ge\sum_a\norm{A_a(x-v)}^2
+ \ge\sum_a(\sqrt{P(a)}-b'_a)^2\\
+ &\ge 1+\norm v^2-2\sqrt{rq}\,\norm v\sum_a\sqrt{P(a)}
+ \ge 1-rq\left(\sum_a\sqrt{P(a)}\right)^2 .
+\end{align*}
+The last inequality completes the square in $\norm v$.
+\end{proof}
+
+\subsection{Independent output qubits}
+For $a\in\{0,1\}^k$, put $b_a=Z^a t_k$. This is an orthonormal basis since $\langle T|Z|T\rangle=0$. Any bound for $b_0$ extends to all $b_a$ by applying it to $Z^a w$. Suppose the true input yields independent output qubits with error probabilities $p_i$ in the basis $\{\T,Z\T\}$. Then
+\begin{equation}\label{eq:prod}
+ \left(\sum_a\sqrt{P(a)}\right)^2
+ =\prod_{i=1}^k(\sqrt{1-p_i}+\sqrt{p_i})^2
+ =\prod_{i=1}^k\bigl(1+2\sqrt{p_i(1-p_i)}\bigr).
+\end{equation}
+No independence of the approximant is assumed. The output basis is used only to test the mathematical inequality. The instrument need never measure in that basis.
+
+\newpage
+\section{From one accuracy to a fidelity estimate}\label{sec:average}
+We use the Clifford averaging method of Kalra and Sinha \cite{KS}, also used with tensor powers by Labib and Russo \cite{LR}. A finite estimate without tensor powering is enough for our purpose.
+\begin{lem}\label{lem:half}
+For every $k\ge1$ and every vector $v$,
+\begin{equation}\label{eq:half}
+ |\ip{t_k}{v}|^2\,\chi_{1/2}(t_k)\le 5\,\chi(v)\norm v^2 .
+\end{equation}
+\end{lem}
+\begin{proof}
+Assume $\ip{t_k}{v}\ne0$ and set $u=v/\ip{t_k}{v}$. Thus $\norm u\ge1$. The Clifford $C=(X+Y)/\sqrt2=e^{-i\pi/4}SX$, where $S=\operatorname{diag}(1,i)$, fixes $\T$ and negates $Z\T$. For a uniform bit string $a$, let $A_a=\bigotimes_i C^{a_i}$. The mean of $A_a$ is the rank-one projector onto $t_k$. Hence $\E_a(A_a u-t_k)=0$ and
+$\norm{A_a u-t_k}^2=\norm u^2-1$.
+
+Starting at $z_0=0$, choose $a$ at each step so that
+$\operatorname{Re}\ip{z_j-jt_k}{A_a u-t_k}\le0$. Such a choice exists because the mean is zero. Set $z_{j+1}=z_j+A_a u$. Expanding the square and using subadditivity of rank gives, by induction,
+\[
+ \norm{z_N-Nt_k}^2\le N\norm u^2,\qquad
+ \chi(z_N)\le N\chi(v).
+\]
+With $N=\lceil4\norm u^2\rceil\le5\norm u^2$, the vector $z_N/N$ has error at most $1/2$. Substituting $\norm u^2=\norm v^2/|\ip{t_k}{v}|^2$ gives \eqref{eq:half}.
+\end{proof}
+
+\begin{prop}[Finite transfer]\label{prop:finite}
+Suppose $\chi_{1/2}(t_k)\ge2^{\gamma k}$ at a given length $k$, with $\gamma>0$. For $k$ independent output qubits as in Section~\ref{sec:test},
+\begin{equation}\label{eq:transfer}
+ \chi_\delta(x)\ge \frac{1-\delta^2}{5}
+  \prod_{i=1}^k\frac{2^\gamma}{1+2\sqrt{p_i(1-p_i)}}.
+\end{equation}
+In particular, if each $p_i\le(2^{\gamma/4}-1)^2$, then
+$\chi_\delta(x)\ge (1-\delta^2)2^{\gamma k/2}/5$.
+\end{prop}
+\begin{proof}
+Apply Lemma~\ref{lem:whole} with $q=5\cdot2^{-\gamma k}$ from Lemma~\ref{lem:half} and use \eqref{eq:prod}. Each denominator is at most $(1+\sqrt{p_i})^2$, hence at most $2^{\gamma/2}$ under the stated error condition.
+\end{proof}
+
+The relevant accuracy is a constant determined by $\gamma$. For example, if the common error is a fixed $p>0$ then the probability $(1-p)^k$ of observing no errors tends to zero. Inequality~\eqref{eq:transfer} can still grow exponentially.
+\newpage
+\section{A fixed number of copies per output}\label{sec:prepare}
+We give the construction in detail to specify the input needed in the formalization. Reichardt \cite[Appendix B]{R} gives a reduction to one qubit by stabilizer operations. The following variant uses only individual $X$ and $Z$ measurements on the original registers.
+
+\begin{lem}[Reduction by $X$ and $Z$ measurements]\label{lem:local}
+For any pure non-stabilizer state on $d\ge1$ qubits, a branch of $d-1$ single-qubit $X$ or $Z$ measurements has positive probability and leaves a pure non-stabilizer qubit.
+\end{lem}
+\begin{proof}
+Let $\mathcal S_n$ consist of all scalar multiples of $n$-qubit stabilizer states, including zero. By the stabilizer normal form \cite[Theorem 5]{DDM}, each nonzero member has support of size a power of two, and all its nonzero amplitudes have the same modulus.
+
+Induct on $d$, with $d=1$ immediate. Split the first qubit as $\Phi=\ket0 a+\ket1 b$ with $a,b$ unnormalized. If any one of $a,b,a+b,a-b$ lies outside $\mathcal S_{d-1}$, the corresponding $Z$ or $X$ outcome has positive probability and induction applies. Thus assume all four belong to $\mathcal S_{d-1}$. We have $a\ne0$, since otherwise $\Phi$ would be a stabilizer state.
+
+Choose a Clifford $U$ on the last $d-1$ qubits such that $A=Ua=\lambda\ket{0^{d-1}}$ with $\lambda\ne0$, and put $B'=Ub$. This change of coordinates is only used in the argument.
+
+Suppose $B'_j\ne0$ at some string $j\ne0$ and set $s=|B'_j|$. At $j$, both $A+B'$ and $A-B'$ have amplitudes of modulus $s$, so their amplitudes at zero have modulus at most $s$. If $B'_0\ne0$ then $|B'_0|=s$ as well, giving
+\[
+ 2(|\lambda|^2+s^2)=|\lambda+B'_0|^2+|\lambda-B'_0|^2\le 2s^2,
+\]
+a contradiction. Thus $B'_0=0$. The supports of $B'$ and $A+B'$ have consecutive positive sizes that are powers of two, so these sizes are $1$ and $2$. Choose a bit where $j$ is one. Copying that bit of $A+B'$ by CNOT into a fresh leading zero prepares $\ket0 A+\ket1 B'$ up to scaling. Applying $U^{-1}$ on the trailing register contradicts the assumption on $\Phi$.
+
+In the remaining case $B'$ is supported at zero, possibly with $B'=0$. Then $b=\mu a$, so the first qubit is proportional to $\ket0+\mu\ket1$. This qubit must be non-stabilizer, since $a$ is a stabilizer ray. Measure the remaining qubits in $Z$, keeping any string $z$ such that $a_z\ne0$. This gives the required branch.
+\end{proof}
+
+Denote the probability of the selected branch by $p_{\rm red}>0$. The branch is selected within one finite preparation. The next step accounts for every unsuccessful attempt in the full instrument.
+
+\newpage
+\subsection{Finite Steane distillation with retries}\label{sec:steane}
+\begin{lem}\label{lem:prep}
+For every fixed pure non-stabilizer state $\Phi$ and every $\eta>0$, a finite trace-preserving stabilizer instrument on $B=B(\Phi,\eta)$ copies outputs a qubit $\rho$ with $1-\langle T|\rho|T\rangle\le\eta$.
+\end{lem}
+\begin{proof}
+On the branch of Lemma~\ref{lem:local}, let $a\ge b$ be the two largest absolute Bloch coordinates of the remaining qubit. A Clifford can place them along $+X$ and $+Z$, retaining the required sign on the third coordinate $z$. Thus $a^2+b^2+z^2=1$, $|z|\le b$ and $a<1$. Applying either $\id$ or the Hadamard $H$ with equal probability gives coordinates $(s,0,s)$ with $s=(a+b)/2$. If $a\le 1-\varepsilon$ for $\varepsilon>0$, then $b^2\ge(1-a^2)/2\ge\varepsilon/2$ and $2ab-z^2\ge b^2$. Consequently
+\begin{equation}\label{eq:gap}
+  \frac14 < \frac{1+\varepsilon/2}{4}\le u=s^2\le\frac12.
+\end{equation}
+
+For seven independent inputs with these coordinates the Steane protocol of Reichardt \cite[Section II]{R} accepts with probability $D(u)/64$. On acceptance it produces another state on the same ray with squared coordinate $f(u)$, where
+\[
+ D(u)=1+14u^2,\qquad N(u)=u(7+8u^2),\qquad
+ f(u)=u\left(\frac{N(u)}{D(u)}\right)^2.
+\]
+For $1/4\le u\le1/2$ we have $N-D=(1-u)(1-2u)(4u-1)$ and $D\le5$. Using $(N/D)^2\ge N/D$ gives
+\[
+ u+(u-1/4)(1-2u)/10\le f(u)\le1/2.
+\]
+The upper bound follows from the Bloch ball constraint. Hence for $u_0=u$ and $u_{i+1}=f(u_i)$ the gap $1-2u_i$ contracts at each step by a factor at most $1-(u_0-1/4)/5<1$. Choose $j$ so that $(1-\sqrt{2u_j})/2<\eta/2$.
+
+A full depth-$j$ tree consumes $7^j$ copies of $\Phi$. Its success probability is $\pi=p_{\rm red}^{7^j}P_j>0$, where $P_0=1$ and $P_{i+1}=P_i^7D(u_i)/64$. This recursion follows from independent subtrees conditioned on all seven succeeding. Apply $HS^\dagger H$ to turn the ideal Hadamard direction into $\T$.
+
+Take $r$ independent trees with $(1-\pi)^r<\eta/2$. Select the first success and prepare $\ket0$ if all fail. Conditional on the first successful index, that output has the same state as a single accepted tree. The total error is bounded by $(1-\sqrt{2u_j})/2+(1-\pi)^r<\eta$. Recording the measurements of unused registers and all random choices gives a complete instrument on $B=r7^j$ inputs.
+\end{proof}
+\newpage
+\section{Equivalence and consequences}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume (i) and fix $\Phi$. Take $\eta=(2^{\gamma/4}-1)^2$ in Lemma~\ref{lem:prep}. On $m$ copies use $k=\lfloor m/B\rfloor$ disjoint instruments, measuring any unused copies in the computational basis. On the true input the outputs are independent. For sufficiently large $m$, the hypothesis at length $k$ holds. Proposition~\ref{prop:finite} gives
+\[
+ \chi_\delta(\Phi^{\otimes m})\ge
+ \tfrac15(1-\delta^2)2^{\gamma\lfloor m/B\rfloor/2}.
+\]
+Since $\lfloor m/B\rfloor\ge m/(2B)$ for $m\ge B$, one may take $c_\Phi=\gamma/(8B)$ once $2^{c_\Phi m}\ge5$. All length thresholds are independent of $\delta$.
+
+Conversely, apply (ii) to $\Phi=\T$ and $\delta=1/2$. The constant $3/4$ is absorbed for all large $m$ by decreasing the exponent to $c_T/2$. This proves (i).
+\end{proof}
+
+\begin{cor}[Nonidentical qubits]\label{cor:hetero}
+Assume Theorem~\ref{thm:main}\textup{(i)}. Fix $\varepsilon>0$. For all sufficiently large $m$ and any product $\bigotimes_{i=1}^m\psi_i$ of pure qubits whose Bloch vectors satisfy $\max_j |(\vec r_i)_j|\le1-\varepsilon$, inequality~\eqref{eq:main} holds for that product with constants depending only on $\varepsilon$ and the bound in \textup{(i)}.
+\end{cor}
+\begin{proof}
+Align and twirl each qubit as in Lemma~\ref{lem:prep}, giving $(s_i,0,s_i)$. Put $s_*=\sqrt{(1+\varepsilon/2)/4}$. By \eqref{eq:gap}, $0<s_*\le s_i$. Keep the $i$th state with probability $s_*/s_i$, otherwise replacing it by $\id/2$. Independent coins produce a product of identical mixed inputs with coordinates $(s_*,0,s_*)$. The Steane trees now have common parameters and $p_{\rm red}=1$. The same proof works. The instruments may depend on the individual states, as the rank bound is pointwise.
+\end{proof}
+
+\subsection{A quantitative application}
+Labib and Russo \cite[Theorem 1]{LR} give the estimate
+\begin{equation}\label{eq:LR}
+ |\ip{t_k}{v}|^2\le 2^{-0.003403 k}\chi(v)\norm v^2,\qquad k\ge1.
+\end{equation}
+Their proof uses a modular approximation theorem in \cite{ATG}. We take \eqref{eq:LR} as an external input here and in Section~\ref{sec:face}. With $\eta=10^{-8}$, each factor of \eqref{eq:prod} is at most $1.0001^2<2^{0.000403}$. Lemma~\ref{lem:whole} gives, for $m\ge B$,
+\begin{equation}\label{eq:numeric}
+ \chi_\delta(\Phi^{\otimes m})\ge (1-\delta^2)2^{0.003\lfloor m/B\rfloor}.
+\end{equation}
+More generally, whenever \eqref{eq:main} holds and $\delta\le1-2^{-c_\Phi m/2}$, one has $1-\delta^2\ge2^{-c_\Phi m/2}$. The resulting rank is at least $2^{c_\Phi m/2}$.
+
+\newpage
+\section{Proof of the average infidelity criterion}\label{sec:productproof}
+Pad each block to $D$ qubits with zeros. Padding preserves approximate rank by adjoining the ancillas in one direction and projecting them onto zero in the other. It also preserves $h$. Taking a stabilizer tensor zero gives one overlap inequality. In reverse, projecting the padded wires of any stabilizer onto zero gives a stabilizer ray of norm at most one. Thus it suffices to prove Theorem~\ref{thm:products} at fixed width $D$.
+
+\subsection{Positive average implies exponential rank}
+Take $a>0$ with $\bar h_m\ge a$ eventually. Since $h\le1$, at least $am/2$ factors satisfy $h\ge a/2$. This set of unit vectors is compact, being the intersection of the unit sphere with the closed constraints $|\ip{s}{\psi}|^2\le1-a/2$ for all unit stabilizers $s$.
+
+For each point $\phi$ of this set, fix the instrument of Lemma~\ref{lem:prep} on $B_\phi$ copies with output error less than $\eta/2$, where $\eta=(2^{\gamma/4}-1)^2$. Keeping its choices fixed, the output error is a continuous function of the $B_\phi$ input vectors. It is a finite sum of squared moduli of multilinear forms. Hence an open neighborhood $U_\phi$ works for \emph{every tuple} from $U_\phi^{B_\phi}$, with error at most $\eta$.
+
+Choose a finite subcover with $L$ neighborhoods and maximum group size $B_*$. One neighborhood contains at least $am/(2L)$ factors. Form disjoint groups of its prescribed size, measuring all other registers in the computational basis. There are $k\ge\lfloor am/(2LB_*)\rfloor$ independent outputs on the true input. Proposition~\ref{prop:finite} gives the claimed uniform bound after absorbing the constant $5$ in the exponent. The construction is pointwise in the input family.
+
+\subsection{A finite upper bound and the converse}
+Let $N=2^D$ and $h_i=h(\psi_{m,i})$. For $t>0$ and $\delta>0$, we claim
+\begin{equation}\label{eq:up}
+ \delta^2\chi_\delta(X_m)\ \le\ \exp\left(mt+\frac{N}{t}\sum_i h_i\right).
+\end{equation}
+Choose a Clifford basis in each block containing a nearest stabilizer. The other coefficients have squared moduli summing to $h_i$, hence sum of moduli at most $\sqrt{Nh_i}$. The sum $L_i$ of all moduli in that block satisfies $L_i^2\le \exp(2\sqrt{Nh_i})\le\exp(t+Nh_i/t)$.
+
+In the product basis the coefficients $a_z$ have $\ell_1$ norm $L=\prod_iL_i$. Keep precisely the terms with $L|a_z|\ge\delta^2$. At most $L^2/\delta^2$ survive. The discarded squared norm is bounded by $\sum_z\delta^2|a_z|/L=\delta^2$, proving \eqref{eq:up}.
+
+If $\chi_\delta(X_m)\ge2^{cm}$ eventually, put $t=c\ln(2)/4$. Taking natural logarithms in \eqref{eq:up} and using $\ln(\delta^2)\ge-mt$ for large $m$ yields $\bar h_m\ge t^2/N>0$. This completes the proof.\hfill$\square$
+
+\newpage
+\section{Exact concentration with recorded successes}\label{sec:exact}
+Write $\cc=\mathrm{CCZ}\ket{+++}$, where $\mathrm{CCZ}$ changes the sign of $\ket{111}$ alone. Rizzo and Leone \cite[Theorems 1 and 2]{RL} give exact concentration protocols on six and eight identical pure qubits. Their eight-copy success probability for a qubit $\psi$ with Bloch coordinates $(x,y,z)$ is
+\begin{equation}\label{eq:rl}
+ p=\tfrac23 M_3^{\rm lin}(\psi)=(1-x^6-y^6-z^6)/3.
+\end{equation}
+We use their protocol as an input and derive a rank bound by keeping the entire success count.
+
+\begin{lem}[Exact outputs]\label{lem:exact}
+Suppose a stabilizer instrument on $b$ copies of $\psi$ signals success with probability $p$ and returns a fixed pure state $\tau$ exactly on success. If $0<q<1$ and
+$|\ip{\tau^{\otimes j}}{w}|^2\le q^j\chi(w)\norm w^2$ for all $j\ge1$ and $w$, then
+\begin{equation}\label{eq:recorded}
+ \chi_\delta(\psi^{\otimes m})\ge (1-\delta^2)(1-p+pq)^{-\lfloor m/b\rfloor},\qquad 0\le\delta<1.
+\end{equation}
+\end{lem}
+\begin{proof}
+Use $n=\lfloor m/b\rfloor$ independent trials. Measure failed and unused registers and record all outcomes. For an approximant $v$ of rank $r$ put $u_y=K_y\psi^{\otimes m}$ and $v_y=K_yv$. On a branch with $j$ successes, $u_y$ is zero or proportional to $\tau^{\otimes j}$. By \eqref{eq:free},
+$|\ip{u_y}{v_y}|\le\sqrt{rq^j}\norm{u_y}\norm{v_y}$, also valid for $j=0$ since $r\ge1$. Completing the square gives $\norm{u_y-v_y}^2\ge\norm{u_y}^2(1-rq^j)$. Sum over $y$. The left side totals at most $\delta^2$. On the true input, $j$ is binomial with $\E[q^j]=(1-p+pq)^n$.
+\end{proof}
+
+\subsection{An explicit CCZ-based rate}
+Use the CCZ case of Labib and Russo \cite[Theorem 1]{LR} as an external hypothesis, namely
+\begin{equation}\label{eq:cczbound}
+ |\ip{\cc^{\otimes j}}{w}|^2\le q^j\chi(w)\norm w^2,\qquad q=2^{-0.013612},\quad j\ge1 .
+\end{equation}
+For the face-center state $\F$ with Bloch vector $(1,1,1)/\sqrt3$, \eqref{eq:rl} gives $p=8/27$. Thus
+\begin{equation}\label{eq:cczface}
+ \chi_\delta(\F^{\otimes m})\ge (1-\delta^2)B^{\lfloor m/8\rfloor},
+ \qquad B=\left(1-\tfrac8{27}(1-q)\right)^{-1}\ge 1.00279 .
+\end{equation}
+For the rounding, $0.013612\ln 2>0.009435119$ and $e^u\ge(1+u/64)^{64}$ for $u>0$ give $q\le0.990609944$ by rational arithmetic.
+
+\subsection{A second proof for repeated inputs}
+Even without \eqref{eq:cczbound}, Theorem~\ref{thm:main}(i) suffices here. Apply Lemma~\ref{lem:local} independently to eight copies of $\Phi$ and require all eight reductions within a trial. By \eqref{eq:rl} the trial yields $\cc$ with probability $p_{\rm red}^8p>0$. Append one $\T$ to both input and approximant. The error is unchanged and rank at most doubles. Catalysis \cite{GF,RL} turns $j$ successes and this catalyst deterministically into $2j+1$ copies of $\T$. On the refined branches, Lemma~\ref{lem:half} gives the squared overlap bound $Cr\,2^{-2\gamma j}\norm{u_y}^2\norm{v_y}^2$ for a fixed $C\ge1$ absorbing small $j$. The proof of Lemma~\ref{lem:exact} now gives \eqref{eq:recorded} with trial probability $p_{\rm red}^8p$, $q=2^{-2\gamma}$ and a prefactor $1/C$. This yields (ii).
+
+\newpage
+\section{A face-center bound using the \texorpdfstring{$T$}{T} estimate}\label{sec:face}
+This alternative uses \eqref{eq:LR} alone. It has a smaller exponent than \eqref{eq:cczface} and uses a direct parity circuit with an approximate $T$ output.
+\begin{prop}\label{prop:face}
+Assume \eqref{eq:LR}. For $m\ge1$ and $0\le\delta<1$,
+\[
+ \chi_\delta(\F^{\otimes m})\ \ge\ (1-\delta^2)\,1.000048^{\lfloor m/8\rfloor}.
+\]
+\end{prop}
+\begin{proof}
+Use coordinates $(t,x,y,z)$ for the trace and the three Pauli expectations of an unnormalized state. The Kraus map $P=\ket0\langle00|+\ket1\langle11|$ is the even $ZZ$ projection followed by decoding. For independent inputs $v,w$, the resulting coordinates are
+\[
+ P(v,w)=\tfrac12(t_vt_w+z_vz_w,\ x_vx_w-y_vy_w,\ x_vy_w+y_vx_w,\ z_vt_w+t_vz_w).
+\]
+The Clifford $R=HS^\dagger$ sends $(x,y,z)$ to $(z,x,y)$. Write $F$ for the coordinates of $\F$. Use fresh inputs for every occurrence of a subtree. On the branch where all seven checks are even, the four pairs $A$ and the subsequent outputs give
+\begin{align*}
+ A&=P(F,F)=(2/3,0,1/3,\sqrt3/3),\\
+ L&=XR\,P(A,A)=(7/18,2\sqrt3/9,1/18,0),\\
+ J&=R\,P(RA,RA)=(5/18,4/18,3/18,0),\\
+ O&=P(L,J)=(35,16\sqrt3-3,12\sqrt3+4,0)/648.
+\end{align*}
+The success probability is $s=35/648$. The accepted pure qubit $w$ has error
+\[
+ p=1-|\langle T|w\rangle|^2=\tfrac12\left(1-\frac{28\sqrt3+1}{35\sqrt2}\right)
+ <5.261\cdot 10^{-7}.
+\]
+
+Use $n=\lfloor m/8\rfloor$ independent attempts, measuring everything on failed attempts and all leftover registers. For transcript $y$ with $j_y$ successes, let $u_y=K_y\F^{\otimes m}$ and $v_y=K_yv$ for an approximant $v$ of rank $r$ and error at most $\delta$. Then $u_y$ is proportional to $w^{\otimes j_y}$. Its coefficient $\ell_1$ norm in the translated $T$ basis is $\norm{u_y}(\sqrt{1-p}+\sqrt p)^{j_y}$. By \eqref{eq:free} and \eqref{eq:LR},
+\[
+ |\ip{u_y}{v_y}|\le \norm{u_y}\norm{v_y}\sqrt{r q^{j_y}},\qquad
+ q=\frac{(\sqrt{1-p}+\sqrt p)^2}{2^{0.003403}}\le0.9991 .
+\]
+Here $\sqrt p<0.000726$ and $2^{0.003403}>1.002358$. The bound holds for $j_y=0$ by $r\ge1$. Completing the square gives $\norm{u_y-v_y}^2\ge\norm{u_y}^2(1-rq^{j_y})$. Summing and using the binomial law under the true input gives $1-\delta^2\le r(1-s+sq)^n$. Finally $1-s+sq\le1/1.000048$.
+\end{proof}
+\newpage
+\section{Scope of the Lean proof}
+\linespread{1.02}\selectfont
+The Lean 4.37.0 project (v0.3.0, mathlib v4.37.0) defines rays by basis states, scaling and Clifford generators. Names below use the \code{RankTransfer} namespace.
+
+\noindent\textbf{Repeated inputs.} \code{Qubits.hardness\_iff} proves Theorem~\ref{thm:main} given stabilizer structure (\code{Pauli.Laws}), computational slicing (\code{SliceClosed}) and a finite circuit specification (\code{SteaneImplementation}). The circuit input supplies complete maps, their error bounds and parallel stabilizer preservation.
+
+\noindent\textbf{Products.} \code{Products.product\_criterion} proves Theorem~\ref{thm:products} at fixed width under (i), the structure and circuit hypotheses, closure under selecting arbitrary positions (\code{RestrictionClosed}) and nearest stabilizer bases with tensor closure (\code{BasisLaws}). The converse \code{Products.exponential\_to\_gap} uses only the basis laws in addition to the input and growth conditions. Padding and the alternative qubit equalization argument are given in prose.
+
+\noindent\textbf{Rates.} \code{Concentration.face\_ccz\_floor} uses \eqref{eq:cczbound}, slicing and \code{FaceTrials} for the branch maps and law from \cite{RL}. \code{Qubits.face\_bound} uses \eqref{eq:LR}, slicing and \code{Face.Runs} for the separate parity construction. The external estimates, the gate-level realizations of these hypotheses and the catalytic argument remain outside Lean.
+
+\noindent\textbf{AI assistance.} OpenAI's ChatGPT and Codex contributed substantially to the arguments, parity construction, literature search, Lean and Python programs, checks and writing.
+
+\begingroup
+\linespread{1.00}\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.7pt}
+\bibitem{AG} S. Aaronson and D. Gottesman. Improved simulation of stabilizer circuits. \emph{Phys. Rev. A} \textbf{70}, 052328 (2004). \arx{quant-ph/0406196}.
+\bibitem{DDM} J. Dehaene and B. De Moor. The Clifford group, stabilizer states, and linear and quadratic operations over GF(2). \emph{Phys. Rev. A} \textbf{68}, 042318 (2003). \arx{quant-ph/0304125}.
+\bibitem{GF} C. Gidney and A. G. Fowler. Efficient magic state factories with a catalyzed $\cc$ to $2\T$ transformation. \arx{1812.01238} (2018).
+\bibitem{KS} A. R. Kalra and P. Sinha. Stabilizer ranks, Barnes Wall lattices and magic monotones. \emph{Quantum} \textbf{10}, 2179 (2026). \arx{2503.04101}.
+\bibitem{LR} F. Labib and V. Russo. Exponential lower bounds on approximate stabilizer rank from planar tensor stability. \arx{2612.22763v1} (2026).
+\bibitem{LZ} Y. Liu and H. Zhou. Exponential lower bounds on exact stabilizer rank of magic states. \arx{2612.02236v1} (2026).
+\bibitem{LZ2} Y. Liu and H. Zhou. Exponential lower bounds on approximate stabilizer rank of $T$ states. \hexref{2612.01733v1} (2026).
+\bibitem{LD} Y. Lu and X. Ding. An exponential lower bound on the approximate stabilizer rank of $T$-state powers. \hexref{2612.01599v1} (2026).
+\bibitem{ATG} OpenAI. \href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}. Preprint, 11 December 2026.
+\bibitem{R} B. W. Reichardt. Improved magic states distillation for quantum universality. \arx{quant-ph/0411036} (2004).
+\bibitem{RL} J. Rizzo and L. Leone. Universal magic state concentration. \arx{2608.13376v2} (2026).
+\bibitem{Ryan} J. Ryan. Exponential exact stabilizer rank and lower bounds for approximate stabilizer rank. \hexref{2612.01669v1} (2026).
+\bibitem{SL} P. Sinha and B. Lovitz. Improved bounds on stabilizer extent and Clifford rank. \arx{2610.06819} (2026).
+\end{thebibliography}
+\endgroup
+\end{document}

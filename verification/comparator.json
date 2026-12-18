@@ -1,0 +1,12 @@
+{
+  "challenge_module": "ReviewedRankTransfer",
+  "solution_module": "RankTransfer",
+  "theorem_names": [
+    "RankTransfer.Qubits.hardness_iff",
+    "RankTransfer.Products.product_criterion",
+    "RankTransfer.Products.exponential_to_gap",
+    "RankTransfer.Concentration.face_ccz_floor",
+    "RankTransfer.Qubits.face_bound"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

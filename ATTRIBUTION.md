@@ -1,0 +1,30 @@
+# Attribution and sources
+
+[Overview](README.md) · [Bibliography](paper/main.tex#L374) · [Assumptions](ASSUMPTIONS.md)
+
+**David Fernando Gamboa Salazar** · [ORCID 0009-0002-0052-8764](https://orcid.org/0009-0002-0052-8764)
+
+The [manuscript](paper/main.pdf) and this repository present a fixed-error reduction, an average-infidelity criterion for products and two estimates for the face-center state. The [citation file](CITATION.cff) identifies the software. The code uses the [Apache License 2.0](LICENSE).
+
+## Mathematical ingredients
+
+| Reference | Role in the argument |
+| --- | --- |
+| [Aaronson and Gottesman](https://arxiv.org/abs/quant-ph/0406196) and [Dehaene and De Moor](https://arxiv.org/abs/quant-ph/0304125) | Stabilizer measurement rules and normal form. The formalization lists the structural facts it needs in [`Pauli.Laws`](RankTransfer/Pauli.lean#L43) and related hypotheses. |
+| [Reichardt](https://arxiv.org/abs/quant-ph/0411036), Appendix B and Section II | Reduction of pure inputs and Steane distillation. The paper gives a variant using X and Z outcomes. Lean checks the reduction under the stated laws and analyzes the finite scalar recurrence. |
+| [Kalra and Sinha](https://arxiv.org/abs/2503.04101) and [Labib and Russo](https://arxiv.org/abs/2612.22763v1) | Clifford averaging for fidelity amplification. The [finite averaging proof](RankTransfer/Averaging.lean#L83) is used at error $1/2$. |
+| [Labib and Russo, Theorem 1](https://arxiv.org/abs/2612.22763v1) | The numerical $T$ and CCZ overlap bounds are external inputs. Their argument uses [OpenAI, *Arithmetic tensor geometry*](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf). Theorem 1 of the present manuscript is an equivalence that can be applied to any proof of fixed-error $T$ hardness. |
+| [Rizzo and Leone, Theorem 2](https://arxiv.org/abs/2608.13376v2) | The exact eight-to-one CCZ concentration protocol and its success formula. [Section 7.1](paper/main.tex#L309) combines it with the CCZ overlap estimate. The parity circuit in Section 8 is a separate construction. |
+| [Gidney and Fowler](https://arxiv.org/abs/1812.01238) | CCZ-to-$T$ catalysis in the alternative proof for repeated inputs, [Section 7.2](paper/main.tex#L321). |
+
+## Related rank bounds
+
+The [comparison in Section 1.2](paper/main.tex#L105) discusses [Sinha and Lovitz](https://arxiv.org/abs/2610.06819) on approximate rank, [Liu and Zhou](https://arxiv.org/abs/2612.02236v1) on exact rank, and [Jack Ryan](https://hexagonmath.org/2612.01669v1) on exact and approximate bounds. Other approaches to approximate rank for powers of $T$ include [Liu and Zhou](https://hexagonmath.org/2612.01733v1) and [Lu and Ding](https://hexagonmath.org/2612.01599v1).
+
+## Tools and AI assistance
+
+OpenAI ChatGPT and Codex contributed substantially to developing and revising the mathematical arguments, constructing the eight-copy parity example, searching the literature, writing the manuscript and implementing and testing the Lean and Python code. The manuscript carries the [same disclosure](paper/main.tex#L369).
+
+[Lean 4](https://github.com/leanprover/lean4) and [mathlib](https://github.com/leanprover-community/mathlib4) check the formal statements. [SymPy](https://www.sympy.org/) provides exact arithmetic for the parity calculation. The [assumption table](ASSUMPTIONS.md) specifies what remains outside these checks.
+
+The organization of the proof guide and the paper-to-code table was inspired by [Prince Anand’s Blackadar–Handelman Lean repository](https://github.com/princeanand099/blackadar-handelman-lean4).
