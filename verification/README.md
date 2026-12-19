@@ -9,8 +9,8 @@ From the repository root, run `bash verify.sh`. The [workflow](../.github/workfl
 | Check | What to inspect |
 | --- | --- |
 | Lean build | [`lakefile.toml`](../lakefile.toml) and [the pinned revisions](../lake-manifest.json). The [recorded build](build.log) used local mirrors of the pinned dependencies. Leave `LEAN_PACKAGE_OVERRIDE` unset for the ordinary Git-based build. |
-| Axiom audit | [`Audit.lean`](../Audit.lean) selects 52 declarations and prints types and definitions. [`check_audit.py`](check_audit.py) checks the set of names, count and axiom lists. See the [recorded audit](audit.log). |
-| Statement review | [`Statements.lean`](Statements.lean) restates the main equivalence, product criterion, necessity and two quantitative bounds. Lean checks each proof term against the displayed type. Two examples exercise the definitions. [The digest](statement_lock.sha256) flags edits to this review file. |
+| Axiom audit | [`Audit.lean`](../Audit.lean) selects 77 declarations and prints types and definitions. [`check_audit.py`](check_audit.py) checks the set of names, count and axiom lists. See the [recorded audit](audit.log). |
+| Statement review | [`Statements.lean`](Statements.lean) restates the main equivalence, product criterion, necessity and two quantitative bounds. Lean checks each proof term against the displayed type. Two examples exercise the definitions. [`ConcreteStatements.lean`](ConcreteStatements.lean) separately checks the stronger signatures and variable-width rank on the unpadded register. [The digest](statement_lock.sha256) flags edits to this review file. |
 | Parity calculation | [Recorded output](face.log) for the all-even branch on eight face-center inputs. This calculation uses SymPy independently of Lean. |
 
 The digest covers one file. It gives reviewers a specific statement change to examine if the formalization evolves. A change in a shared definition may require review even if the digest stays the same. For intentional edits, verify the mathematical changes before regenerating the digest with `shasum -a 256 verification/Statements.lean > verification/statement_lock.sha256` from the project root.

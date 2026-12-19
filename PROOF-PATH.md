@@ -35,7 +35,7 @@ If the true outputs are independent, the last factor becomes $\prod_i(1+2\sqrt{p
 
 ## 3. Products of different inputs · Theorem 2
 
-For row $m$, each of the $m$ factors can be different. Lean fixes a common positive width $d$. The [gap](RankTransfer/Neighborhoods.lean#L19) of each factor is one minus the supremum of its squared overlap with a normalized stabilizer. [`PositiveGap`](RankTransfer/Density.lean#L18) asks for the sum of these gaps to be at least $am$ eventually for some $a>0$.
+For row $m$, each of the $m$ factors can be different. The fixed-width proof uses a common positive width $d$. The [gap](RankTransfer/Neighborhoods.lean#L19) of each factor is one minus the supremum of its squared overlap with a normalized stabilizer. [`PositiveGap`](RankTransfer/Density.lean#L18) asks for the sum of these gaps to be at least $am$ eventually for some $a>0$.
 
 ### Sufficiency
 
@@ -62,3 +62,11 @@ These applications use separate overlap estimates. The main equivalence does not
 | Proposition 10, approximate $T$ outputs | [`Face.output_eq`](RankTransfer/Face.lean#L48) and [`Face.error_bound`](RankTransfer/Face.lean#L56) check the scalar recursion. [`Flagged.transfer`](RankTransfer/Flagged.lean#L86) and [`Qubits.face_bound`](RankTransfer/Assembly.lean#L73) transfer the estimate. [`check_face.py`](check_face.py) checks the successful branch independently. |
 
 The [assumption table](ASSUMPTIONS.md) gives the precise input for each application. The two eight-copy protocols have different success probabilities and different target states.
+
+## 5. Concrete proofs
+
+**Clifford structure.** [Pauli conjugation](RankTransfer/PauliOrbit.lean) pulls a relative Pauli word through the preparation of one row. A Hadamard mixes the rows. The [two-point calculation](RankTransfer/TwoPoint.lean) handles the basis case, and [LinkedRows](RankTransfer/LinkedRows.lean) transports it back. This proves [closure under slicing](RankTransfer/Slicing.lean), including zero outcomes. The [finite amplitude patterns](RankTransfer/RaySupport.lean) make the set of possible squared overlaps finite. A [reversible preparation](RankTransfer/CliffordBasis.lean) extends the maximizing ray to a basis. [Disjoint register products](RankTransfer/RegisterProduct.lean) supply tensor closure.
+
+**Parity circuit.** [ParityTree](RankTransfer/ParityTree.lean) uses seven CNOT parity checks on disjoint inputs. [ParityState](RankTransfer/ParityState.lean) proves that the accepted amplitudes have the Bloch coordinates of `Face.output`. [ParityTrial](RankTransfer/ParityTrial.lean) measures the last wire on rejection. [ParityBatch](RankTransfer/ParityBatch.lean) collects successes for any number of attempts, retaining the output coefficient for each transcript. [FaceCircuit](RankTransfer/FaceCircuit.lean) converts output coordinates to the translated $T$ basis and constructs `Face.Runs`.
+
+**Variable widths.** [Padding](RankTransfer/Padding.lean) embeds a register by adding zero ancillas. Projection back to that outcome preserves rays and cannot increase error. The two maps prove exact rank equality. A projected stabilizer has norm at most one, so normalization also gives equality of best overlaps. [VariableWidth](RankTransfer/VariableWidth.lean) collects the ancillas across a row, applies the fixed-width criterion, and states the result on the sum of the original widths.

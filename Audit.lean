@@ -82,3 +82,47 @@ open RankTransfer
 #check Products.exponential_to_gap
 #check Products.positive_to_uniform
 #check Products.product_criterion
+
+-- Concrete Clifford laws, the parity instrument and variable-width products.
+#print axioms Qubits.ray_iff_row_form
+#print axioms Qubits.ray_iff_prepared
+#print axioms Qubits.pauli_laws
+#print axioms Qubits.slice_ray
+#print axioms Qubits.slice_blocks
+#print axioms Qubits.restriction_blocks
+#print axioms Qubits.basis_laws
+#print axioms Qubits.Parity.accepted_eq
+#print axioms Qubits.Parity.translated
+#print axioms Qubits.Parity.repeat_trial
+#print axioms Qubits.face_runs
+#print axioms Qubits.face_bound_concrete
+#print axioms Qubits.half_of_all_concrete
+#print axioms Qubits.hardness_iff_concrete
+#print axioms Qubits.all_pure_concrete
+#print axioms Concentration.face_ccz_floor_concrete
+#print axioms Products.exponential_to_gap_concrete
+#print axioms Products.positive_to_uniform_concrete
+#print axioms Products.product_criterion_concrete
+#print axioms Products.chi_pad
+#print axioms Products.gap_pad
+#print axioms Products.padded_rank
+#print axioms Products.variable_necessity
+#print axioms Products.variable_uniform
+#print axioms Products.variable_criterion
+#check Qubits.ray_iff_row_form
+#check Qubits.pauli_laws
+#check Qubits.slice_blocks
+#check Qubits.restriction_blocks
+#check Qubits.basis_laws
+#check Qubits.face_runs
+#check Qubits.face_bound_concrete
+#check Qubits.half_of_all_concrete
+#check Qubits.hardness_iff_concrete
+#check Qubits.all_pure_concrete
+#check Concentration.face_ccz_floor_concrete
+#check Products.exponential_to_gap_concrete
+#check Products.positive_to_uniform_concrete
+#check Products.product_criterion_concrete
+#check Products.variable_necessity
+#check Products.variable_uniform
+#check Products.variable_criterion

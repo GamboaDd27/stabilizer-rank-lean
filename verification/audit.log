@@ -255,3 +255,63 @@ RankTransfer.Products.product_criterion {d : ℕ} {δ : ℝ} (hd : 0 < d) (laws 
   (drop : Products.RestrictionClosed (Qubits.blocks d)) (realize : Qubits.SteaneImplementation d)
   (frames : Products.BasisLaws d) (hard : Qubits.THard) (u : Products.Rows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1)
   (hδ : 0 < δ) (hl : δ < 1) : Products.Exponential u δ ↔ Products.PositiveGap u
+'RankTransfer.Qubits.ray_iff_row_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.ray_iff_prepared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.pauli_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.slice_ray' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.slice_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.restriction_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.basis_laws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Parity.accepted_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Parity.translated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Parity.repeat_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.face_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.face_bound_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.half_of_all_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hardness_iff_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_pure_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_ccz_floor_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.exponential_to_gap_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.positive_to_uniform_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.product_criterion_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.chi_pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.gap_pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.padded_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.variable_necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.variable_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.variable_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+RankTransfer.Qubits.ray_iff_row_form {n : ℕ} (v : Pauli.Q n) : Qubits.Ray n v ↔ Qubits.RowForm v
+RankTransfer.Qubits.pauli_laws : Pauli.Laws Qubits.Ray
+RankTransfer.Qubits.slice_blocks (d : ℕ) : SliceClosed (Qubits.blocks d)
+RankTransfer.Qubits.restriction_blocks (d : ℕ) : Products.RestrictionClosed (Qubits.blocks d)
+RankTransfer.Qubits.basis_laws (d : ℕ) : Products.BasisLaws d
+RankTransfer.Qubits.face_runs (n : ℕ) : Nonempty (Face.Runs (Qubits.blocks 1) Qubits.tRays Concentration.faceKet n)
+RankTransfer.Qubits.face_bound_concrete (seed : Qubits.TFidelity) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hl : δ < 1) :
+  (1 - δ ^ 2) * (1000048 / 1000000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))
+RankTransfer.Qubits.half_of_all_concrete : Qubits.AllHard → Qubits.THard
+RankTransfer.Qubits.hardness_iff_concrete (realize : ∀ (d : ℕ), Qubits.SteaneImplementation d) :
+  Qubits.THard ↔ Qubits.AllHard
+RankTransfer.Qubits.all_pure_concrete (seed : Qubits.TFidelity) (realize : ∀ (d : ℕ), Qubits.SteaneImplementation d) :
+  Qubits.AllHard
+RankTransfer.Concentration.face_ccz_floor_concrete (seed : Concentration.CCZFidelity)
+  (protocol : Concentration.FaceTrials) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hl : δ < 1) :
+  (1 - δ ^ 2) * (100279 / 100000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))
+RankTransfer.Products.exponential_to_gap_concrete {d : ℕ} {δ : ℝ} (u : Products.Rows d)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) : Products.Exponential u δ → Products.PositiveGap u
+RankTransfer.Products.positive_to_uniform_concrete {d : ℕ} (hd : 0 < d) (realize : Qubits.SteaneImplementation d)
+  (hard : Qubits.THard) (u : Products.Rows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) :
+  Products.PositiveGap u → Products.UniformGrowth u
+RankTransfer.Products.product_criterion_concrete {d : ℕ} {δ : ℝ} (hd : 0 < d) (realize : Qubits.SteaneImplementation d)
+  (hard : Qubits.THard) (u : Products.Rows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) (hl : δ < 1) :
+  Products.Exponential u δ ↔ Products.PositiveGap u
+RankTransfer.Products.variable_necessity {D : ℕ} {δ : ℝ} {d : Products.Widths} (h : ∀ (m : ℕ) (i : Fin m), d m i ≤ D)
+  (u : Products.VariableRows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) :
+  Products.VariableExponential u δ → Products.VariableGap u
+RankTransfer.Products.variable_uniform {D : ℕ} {d : Products.Widths} (hD : 0 < D) (h : ∀ (m : ℕ) (i : Fin m), d m i ≤ D)
+  (realize : Qubits.SteaneImplementation D) (hard : Qubits.THard) (u : Products.VariableRows d)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hp : Products.VariableGap u) :
+  ∃ c, 0 < c ∧ ∃ m₀, ∀ m ≥ m₀, ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ Products.variableRank u m δ
+RankTransfer.Products.variable_criterion {D : ℕ} {δ : ℝ} {d : Products.Widths} (hD : 0 < D)
+  (h : ∀ (m : ℕ) (i : Fin m), d m i ≤ D) (realize : Qubits.SteaneImplementation D) (hard : Qubits.THard)
+  (u : Products.VariableRows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) (hl : δ < 1) :
+  Products.VariableExponential u δ ↔ Products.VariableGap u

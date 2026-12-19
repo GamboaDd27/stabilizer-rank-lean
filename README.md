@@ -20,7 +20,7 @@ $$
 \chi_\delta(\Phi^{\otimes m}) \geq (1-\delta^2)\cdot 2^{c_\Phi m}.
 $$
 
-Lean proves the **equivalence** given the structural and circuit hypotheses below. To infer the second statement by this route, one must supply a proof of the first.
+Lean proves the **equivalence** given the finite Steane circuit specification. To infer the second statement by this route, one must supply a proof of the first.
 
 **Different inputs.** For each pure block, take one minus its largest squared overlap with a normalized stabilizer state. Under the $T$-state hypothesis, Theorem 2 says that at any fixed $0<\delta<1$, approximate rank grows exponentially in the number of blocks exactly when the average of these gaps stays bounded away from zero. The blocks have bounded size and may be internally entangled. The approximating stabilizers may be entangled across all blocks.
 
@@ -32,14 +32,14 @@ The formalization covers selected parts of the paper. Each declaration below is 
 
 | Paper | Lean declaration | Scope |
 | --- | --- | --- |
-| [Theorem 1](paper/main.tex#L69) · Fixed-error equivalence | [`Qubits.hardness_iff`](RankTransfer/Equivalence.lean#L65) | Stabilizer laws, slicing and Steane implementation |
-| [Theorem 2](paper/main.tex#L91) · Product criterion | [`Products.product_criterion`](RankTransfer/ProductCriterion.lean#L70) | Fixed block width, both directions |
-| [Section 6.1](paper/main.tex#L271) · Positive gap implies growth | [`Products.positive_to_uniform`](RankTransfer/Density.lean#L96) | Uses $T$ hardness and the preparation hypotheses |
-| [Section 6.2](paper/main.tex#L278) · Growth implies positive gap | [`Products.exponential_to_gap`](RankTransfer/ProductCriterion.lean#L41) | Uses the basis laws alone |
-| [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor`](RankTransfer/Concentration.lean#L182) | Factor $1.00279$ per eight copies under the CCZ inputs |
-| [Proposition 10](paper/main.tex#L327) · Parity construction | [`Qubits.face_bound`](RankTransfer/Assembly.lean#L73) | Factor $1.000048$ per eight copies under the $T$ overlap and circuit inputs |
+| [Theorem 1](paper/main.tex#L69) · Fixed-error equivalence | [`Qubits.hardness_iff_concrete`](RankTransfer/Concrete.lean#L26) | Requires the Steane implementation. The reverse implication needs no circuit hypothesis. |
+| [Theorem 2](paper/main.tex#L91) · Product criterion | [`Products.variable_criterion`](RankTransfer/VariableWidth.lean#L114) | Bounded widths, assuming $T$ hardness and a Steane implementation at the common upper bound |
+| [Section 6.1](paper/main.tex#L271) · Positive gap implies growth | [`Products.variable_uniform`](RankTransfer/VariableWidth.lean#L105) | Same inputs, uniform in $0\leq\delta<1$ |
+| [Section 6.2](paper/main.tex#L278) · Growth implies positive gap | [`Products.variable_necessity`](RankTransfer/VariableWidth.lean#L99) | No hardness, structural or circuit hypothesis |
+| [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor_concrete`](RankTransfer/Concrete.lean#L34) | Factor $1.00279$ per eight copies given `FaceTrials` and `CCZFidelity` |
+| [Proposition 10](paper/main.tex#L327) · Parity construction | [`Qubits.face_bound_concrete`](RankTransfer/Concrete.lean#L19) | Factor $1.000048$ per eight copies of `faceKet` given only `TFidelity` |
 
-[Section 9](paper/main.tex#L359) describes the formalization boundary. The paper gives the padding argument for varying block widths, the alternative qubit equalization argument and the catalytic proof. The gate-level derivations and external overlap estimates remain outside Lean.
+[Section 9](paper/main.tex#L359) describes the earlier snapshot at `5b4bbe5`. The original theorem types and statement lock are preserved. The new results prove the [stabilizer laws](RankTransfer/NormalForm.lean), [arbitrary restrictions](RankTransfer/Slicing.lean), [padding](RankTransfer/Padding.lean) and the [parity protocol](RankTransfer/FaceCircuit.lean). The [assumptions table](ASSUMPTIONS.md) distinguishes the two eight-copy protocols and lists the remaining inputs.
 
 ## Verification
 
@@ -51,7 +51,7 @@ cd stabilizer-rank-lean
 bash verify.sh
 ~~~
 
-The script builds with warnings treated as errors, checks [52 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [five restated results and two examples](verification/Statements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
+The script builds with warnings treated as errors, checks [77 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
 
 <details>
 <summary>Inspect the central theorems in Lean</summary>
@@ -60,12 +60,13 @@ The script builds with warnings treated as errors, checks [52 declarations](Audi
 import RankTransfer
 open RankTransfer
 
-#check Qubits.hardness_iff
+#check Qubits.hardness_iff_concrete
+#check Qubits.face_bound_concrete
 #print Qubits.THard
 #print Qubits.AllHard
-#check Products.product_criterion
-#check Products.exponential_to_gap
-#print axioms Products.product_criterion
+#check Products.variable_criterion
+#check Products.variable_necessity
+#print axioms Products.variable_criterion
 ~~~
 
 For the full list, run `lake env lean Audit.lean` after building the project.
@@ -81,7 +82,7 @@ python3 -m venv .venv
 .venv/bin/python check_face.py
 ~~~
 
-[The script](check_face.py) constructs the $2\times256$ Kraus matrix for the successful branch of the parity circuit. It checks the exact acceptance probability $35/648$ and the conditional infidelity. See the [recorded output](verification/face.log). The complete instrument remains a hypothesis of the Lean theorem.
+[The script](check_face.py) constructs the $2\times256$ Kraus matrix for the successful branch of the parity circuit. It checks the exact acceptance probability $35/648$ and the conditional infidelity. See the [recorded output](verification/face.log). Lean constructs [the complete instrument](RankTransfer/FaceCircuit.lean#L90), including the failed branches.
 
 </details>
 

@@ -10,7 +10,7 @@ The [manuscript](paper/main.pdf) and this repository present a fixed-error reduc
 
 | Reference | Role in the argument |
 | --- | --- |
-| [Aaronson and Gottesman](https://arxiv.org/abs/quant-ph/0406196) and [Dehaene and De Moor](https://arxiv.org/abs/quant-ph/0304125) | Stabilizer measurement rules and normal form. The formalization lists the structural facts it needs in [`Pauli.Laws`](RankTransfer/Pauli.lean#L43) and related hypotheses. |
+| [Aaronson and Gottesman](https://arxiv.org/abs/quant-ph/0406196) and [Dehaene and De Moor](https://arxiv.org/abs/quant-ph/0304125) | Stabilizer measurement rules and normal form. Lean proves the needed laws directly from the Clifford generators via a [recursive row decomposition](RankTransfer/NormalForm.lean#L122). |
 | [Reichardt](https://arxiv.org/abs/quant-ph/0411036), Appendix B and Section II | Reduction of pure inputs and Steane distillation. The paper gives a variant using X and Z outcomes. Lean checks the reduction under the stated laws and analyzes the finite scalar recurrence. |
 | [Kalra and Sinha](https://arxiv.org/abs/2503.04101) and [Labib and Russo](https://arxiv.org/abs/2612.22763v1) | Clifford averaging for fidelity amplification. The [finite averaging proof](RankTransfer/Averaging.lean#L83) is used at error $1/2$. |
 | [Labib and Russo, Theorem 1](https://arxiv.org/abs/2612.22763v1) | The numerical $T$ and CCZ overlap bounds are external inputs. Their argument uses [OpenAI, *Arithmetic tensor geometry*](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf). Theorem 1 of the present manuscript is an equivalence that can be applied to any proof of fixed-error $T$ hardness. |

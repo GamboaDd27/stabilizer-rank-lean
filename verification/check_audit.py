@@ -7,7 +7,7 @@ expected = set(re.findall(r"^#print axioms ([\w.]+)$", Path("Audit.lean").read_t
 text = Path(sys.argv[1]).read_text()
 pairs = re.findall(r"'RankTransfer\.([\w.]+)' depends on axioms: \[([^\]]*)\]", text)
 seen = {name for name, _ in pairs}
-if seen != expected or len(expected) != 52 or len(pairs) != len(expected):
+if seen != expected or len(expected) != 77 or len(pairs) != len(expected):
     raise SystemExit(f"Unexpected audit count or targets. Differences: {expected ^ seen}")
 for name, axioms in pairs:
     extra = set(a.strip() for a in axioms.split(",")) - {"propext", "Classical.choice", "Quot.sound"}

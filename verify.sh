@@ -30,3 +30,5 @@ else
 fi
 "${lake_cmd[@]}" env lean -DwarningAsError=true verification/Statements.lean
 echo "Checked five paper statements and two examples."
+"${lake_cmd[@]}" env lean -DwarningAsError=true verification/ConcreteStatements.lean
+echo "Checked the concrete corollaries and variable-width statements."
