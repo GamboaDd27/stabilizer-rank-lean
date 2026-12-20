@@ -18,17 +18,21 @@ abbrev Triple := Bits 3
 abbrev Pair := Triple × Triple
 abbrev Octet := Bits 8
 
-instance instPair : Ports Pair where
-  wired := fun a => wired (fun w => (a w).1) ∧ wired (fun w => (a w).2)
-  rename h p := ⟨Ports.rename h.1 p, Ports.rename h.2 p⟩
-  sum := by
-    intro n F h
-    simp_rw [Fintype.sum_prod_type]
-    apply Ports.sum
-    intro m p a ha
-    apply Ports.sum
-    intro l q b hb
-    exact h (q ∘ p) (a := fun w => (a (w ∘ q), b w)) ⟨Ports.rename ha q, hb⟩
+/-- The product instance also covers additional spectator registers. -/
+abbrev instPair : Ports Pair := inferInstance
+
+def hadScale : ℂ := ↑(Real.sqrt 2) / 2
+
+theorem hadScale_cube : hadScale^3 = (↑(Real.sqrt 8) : ℂ)⁻¹ := by
+  have hs : Real.sqrt 8 = 2 * Real.sqrt 2 := by
+    rw [show (8 : ℝ) = 2^2 * 2 by norm_num, Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by norm_num)]
+  rw [hs, ofReal_mul, ofReal_ofNat]
+  apply eq_inv_of_mul_eq_one_left
+  unfold hadScale
+  ring_nf
+  rw [show (Real.sqrt 2 : ℂ)^4 = ((Real.sqrt 2 : ℂ)^2)^2 by ring, sqrt2sq]
+  norm_num
 
 def parity (y : Triple) := y 0 ^^ y 1 ^^ y 2
 

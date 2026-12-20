@@ -22,15 +22,21 @@ private theorem factors (v : Ket Bool) :
   simp [pow_two]
   refine ⟨?_,?_,?_⟩ <;> ring
 
-theorem signal_mass : ‖signal input‖ ^ 2 = 2/81 := by
-  obtain ⟨h₁,h₂,h₃⟩ := factors input
+theorem signal_sq (v : Ket Bool) :
+    ‖signal v‖ ^ 2 = ((bloch v).t^2 - (bloch v).z^2) * ((bloch v).t^2 - (bloch v).x^2)^2 *
+      ((bloch v).t^2 - (bloch v).y^2) / 8 := by
+  obtain ⟨h₁,h₂,h₃⟩ := factors v
   have eh : ‖(↑(Real.sqrt 2) / 2 : ℂ)‖^2 = 1/2 := by
     rw [norm_div, Complex.norm_real, Real.norm_eq_abs, div_pow, sq_abs,
       Real.sq_sqrt (by norm_num)]
     norm_num
   unfold signal
   dsimp only
-  rw [norm_mul, norm_mul, norm_mul, mul_pow, mul_pow, mul_pow, norm_pow, eh, h₁, h₂, h₃, input_eq]
+  rw [norm_mul, norm_mul, norm_mul, mul_pow, mul_pow, mul_pow, norm_pow, eh, h₁, h₂, h₃]
+  ring
+
+theorem signal_mass : ‖signal input‖ ^ 2 = 2/81 := by
+  rw [signal_sq, input_eq]
   norm_num [Face.face, div_pow, Real.sq_sqrt]
 
 abbrev trial := firstStage.seq secondStage

@@ -173,6 +173,18 @@ instance : Ports Bool where
 
 variable {A B : Type} [Fintype A] [Ports A] [Fintype B] [Ports B]
 
+instance : Ports (A × B) where
+  wired := fun a => wired (fun w => (a w).1) ∧ wired (fun w => (a w).2)
+  rename h p := ⟨Ports.rename h.1 p, Ports.rename h.2 p⟩
+  sum := by
+    intro n F h
+    simp_rw [Fintype.sum_prod_type]
+    apply Ports.sum
+    intro m p a ha
+    apply Ports.sum
+    intro l q b hb
+    exact h (q ∘ p) (a := fun w => (a (w ∘ q), b w)) ⟨Ports.rename ha q, hb⟩
+
 instance (k : ℕ) : Ports (Fin k → A) where
   wired := fun a => ∀ i, wired (fun w => a w i)
   rename h p i := Ports.rename (h i) p

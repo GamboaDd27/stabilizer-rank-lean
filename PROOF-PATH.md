@@ -60,7 +60,8 @@ These applications use separate overlap estimates. The main equivalence does not
 | Application | Formal route |
 | --- | --- |
 | Section 5.1, repeated inputs | [`independent_blocks`](RankTransfer/Rate.lean#L103) and [`finite_chi`](RankTransfer/Universal.lean#L67) use error at most $10^{-8}$ per preparation. [`near_one_of_fidelity`](RankTransfer/MainResults.lean#L32) handles the near-one error window. |
-| Lemma 9 and Section 7.1, exact CCZ successes | [`Flagged.moment`](RankTransfer/Flagged.lean#L67) sums over the success count. [`Concentration.rank_bound`](RankTransfer/Concentration.lean#L81) gives the transfer factor. [`face_trials`](RankTransfer/FaceTrials.lean#L16) supplies the circuit and [`face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) gives the rational lower bound. |
+| Lemma 9 and Section 7.1, exact CCZ successes | [`Flagged.moment`](RankTransfer/Flagged.lean#L67) sums over the success count. [`Concentration.rank_bound`](RankTransfer/Concentration.lean#L131) gives the transfer factor. [`face_trials`](RankTransfer/FaceTrials.lean#L16) supplies the circuit and [`face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) gives the rational lower bound. |
+| Section 7.2, catalysis | [`ccz_from_half`](RankTransfer/Catalysis/Overlap.lean#L62) converts an arbitrary T rank at error $1/2$ to a finite CCZ overlap estimate. [`all_of_half_catalytic`](RankTransfer/CatalyticTransfer.lean#L57) applies this to `THard`. |
 | Proposition 10, approximate $T$ outputs | [`Face.output_eq`](RankTransfer/Face.lean#L48) and [`Face.error_bound`](RankTransfer/Face.lean#L56) check the scalar recursion. [`Flagged.transfer`](RankTransfer/Flagged.lean#L86) and [`Qubits.face_bound`](RankTransfer/Assembly.lean#L83) transfer the estimate. [`check_face.py`](check_face.py) checks the successful branch independently. |
 
 The [assumption table](ASSUMPTIONS.md) gives the precise input for each application. The two eight-copy protocols have different success probabilities and different target states.
@@ -79,6 +80,19 @@ The [assumption table](ASSUMPTIONS.md) gives the precise input for each applicat
 **Exact CCZ concentration.** [Syndrome](RankTransfer/CCZ/Syndrome.lean) labels the complementary pairs of eight-bit words by parity and two three-bit registers. [Cycle](RankTransfer/CCZ/Cycle.lean) proves completeness of the four joint syndrome branches. [Symmetry](RankTransfer/CCZ/Symmetry.lean) reduces the three accepted cases to a common projection on the face input.
 
 [Readout](RankTransfer/CCZ/Readout.lean) measures one triple in the X basis and corrects the other. The four odd outcomes cancel the constant part of the [amplitudes](RankTransfer/CCZ/Profile.lean). [Output](RankTransfer/CCZ/Output.lean) identifies the exact CCZ ket and [Trial](RankTransfer/CCZ/Trial.lean) sums the twelve accepted probabilities to $8/27$. [Reset](RankTransfer/Distill/Reset.lean) records failed outputs and resets their registers. [Survivors](RankTransfer/Distill/Survivors.lean) removes these known zeros without losing norm. [Repetition](RankTransfer/Distill/Repetition.lean) constructs the variable-width branch maps for every number of attempts.
+
+**Arbitrary pure qubits.** [General](RankTransfer/CCZ/General.lean) evaluates the three rotated inputs separately. For a unit qubit with Bloch coordinates $(x,y,z)$ the sum of the accepted branch masses is
+$$
+(1-x^2)(1-y^2)(1-z^2)=(1-x^6-y^6-z^6)/3.
+$$
+The last equality uses $x^2+y^2+z^2=1$. [Qubit](RankTransfer/CCZ/Qubit.lean) relates positivity to the stabilizer gap. [Reduction](RankTransfer/CCZ/Reduction.lean) chooses a nonzero X/Z reduction path on a general pure non-stabilizer input. If the path has probability $p_{\mathrm{red}}$ and leaves normalized qubit $v$, the probability of an exact CCZ output on eight blocks is $p_{\mathrm{red}}^8$ times the qubit formula at $v$.
+
+**Catalytic proof of Theorem 1.**
+
+1. [Gate](RankTransfer/Catalysis/Gate.lean) implements the Clifford gates and parity measurement on one T and one CCZ state. [Action](RankTransfer/Catalysis/Action.lean) computes both outcome vectors. Each is a scalar multiple of three T states.
+2. [Wiring](RankTransfer/Catalysis/Wiring.lean) sets two outputs aside and passes the third to the next step. [Chain](RankTransfer/Catalysis/Chain.lean) gives $2j+1$ T outputs for $j$ successes, including the untouched catalyst for $j=0$.
+3. [Rank](RankTransfer/Catalysis/Rank.lean) expands the one borrowed state in its two computational coordinates. Each branch therefore takes rank $r$ to rank at most $2r$. [Overlap](RankTransfer/Catalysis/Overlap.lean) uses completeness and Cauchy–Schwarz to sum the squared amplitudes. The resulting bound multiplies the squared CCZ overlap by the T rank at error $1/2$ on $2j+1$ qubits and bounds that product by $10r$ times the squared norm.
+4. [Fidelity](RankTransfer/Catalysis/Fidelity.lean) turns a T exponent $g$ valid from length $k_0$ into the factor $q=2^{-2g}$ per success with a single loss $C=10\cdot 2^{g k_0}$. [Transfer with loss](RankTransfer/Concentration.lean#L105) retains every outcome, giving the base $(1-p(1-q))^{-1}$ per eight inputs. [CatalyticTransfer](RankTransfer/CatalyticTransfer.lean) absorbs $C$ into the exponent uniformly in the error.
 
 **Parity circuit.** [ParityTree](RankTransfer/ParityTree.lean) uses seven CNOT parity checks on disjoint inputs. [ParityState](RankTransfer/ParityState.lean) proves that the accepted amplitudes have the Bloch coordinates of `Face.output`. [ParityTrial](RankTransfer/ParityTrial.lean) measures the last wire on rejection. [ParityBatch](RankTransfer/ParityBatch.lean) collects successes for any number of attempts, retaining the output coefficient for each transcript. [FaceCircuit](RankTransfer/FaceCircuit.lean) converts output coordinates to the translated $T$ basis and constructs `Face.Runs`.
 

@@ -140,16 +140,20 @@ abbrev pull (e : D ≃ A) (h : ∀ {n} {a : Bits n → D}, wired a → wired (fu
   free y := fun {_} {_} {_} hb ha => T.free y hb (h ha)
 
 omit [DecidableEq B] in
+theorem act_pull (e : D ≃ A)
+    (h : ∀ {n} {a : Bits n → D}, wired a → wired (fun w => e (a w)))
+    (v : Ket D) (u : Ket A) (hu : ∀ a, v a = u (e a)) (y : T.Y) :
+    act ((T.pull e h).M y) v = act (T.M y) u := by
+  apply PiLp.ext; intro b
+  rw [act_apply, act_apply, ← e.sum_comp (fun a => T.M y b a * u a)]
+  simp only [hu]
+
+omit [DecidableEq B] in
 theorem rho_pull (e : D ≃ A) (h : ∀ {n} {a : Bits n → D}, wired a → wired (fun w => e (a w)))
     (v : Ket D) (u : Ket A) (hu : ∀ a, v a = u (e a)) :
     (T.pull e h).rho v = T.rho u := by
-  have ha (y : T.Y) : act ((T.pull e h).M y) v = act (T.M y) u := by
-    apply PiLp.ext
-    intro b
-    rw [act_apply, act_apply, ← e.sum_comp (fun a => T.M y b a * u a)]
-    simp only [hu]
   funext b c
-  exact Finset.sum_congr rfl fun y _ => by rw [ha]
+  exact Finset.sum_congr rfl fun y _ => by rw [T.act_pull e h v u hu]
 
 def one : Trial (Words 1 A) B :=
   T.pull (Equiv.funUnique (Fin 1) A) (by intro n a ha; exact ha 0)

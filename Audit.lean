@@ -205,3 +205,55 @@ open RankTransfer
 #check Concentration.face_trials
 #check Concentration.face_ccz_of_fidelity
 #check Concentration.face_ccz_floor_of_fidelity
+
+-- General exact concentration and the eight input reductions.
+#print axioms Qubits.Concentrate.signal_sq
+#print axioms Qubits.Concentrate.turn_bloch
+#print axioms Qubits.Concentrate.exact_output
+#print axioms Qubits.Concentrate.syndrome_sum
+#print axioms Qubits.Concentrate.product_probability
+#print axioms Qubits.Concentrate.probability_eq
+#print axioms Qubits.Concentrate.gap_pos_iff
+#print axioms Qubits.Concentrate.positive_iff
+#print axioms Qubits.Distill.trim_free_blocks
+#print axioms Qubits.Distill.Trial.block_repetitions
+#print axioms Qubits.Concentrate.local_path
+#print axioms Qubits.Concentrate.reduced_mass
+#print axioms Qubits.Concentrate.reduced_output
+#print axioms Concentration.qubit_trials
+#print axioms Concentration.qubit_success_iff
+#print axioms Concentration.qubit_ccz_bound
+#print axioms Concentration.block_trials
+#print Qubits.Concentrate.probability
+#print Concentration.qubitSuccess
+#check Qubits.Concentrate.exact_output
+#check Qubits.Concentrate.probability_eq
+#check Concentration.qubit_trials
+#check Concentration.qubit_success_iff
+#check Concentration.qubit_ccz_bound
+#check Concentration.block_trials
+
+-- One borrowed T suffices for all successes, including the empty transcript.
+#print axioms Qubits.Catalysis.step_free
+#print axioms Qubits.Catalysis.step_tp
+#print axioms Qubits.Catalysis.step_output
+#print axioms Qubits.Catalysis.chain
+#print axioms Qubits.Catalysis.joint_norm
+#print axioms Qubits.Catalysis.branch_rank
+#print axioms Qubits.Catalysis.computational_half
+#print axioms Qubits.Catalysis.ccz_from_half
+#print axioms Qubits.Catalysis.from_exponent
+#print axioms Qubits.Catalysis.of_hard
+#print axioms Concentration.transfer_with_loss
+#print axioms Concentration.rank_bound_with_loss
+#print axioms Qubits.catalytic_rate
+#print axioms Qubits.all_of_half_catalytic
+#print axioms Qubits.hardness_equivalence_catalytic
+#print Concentration.FidelityWithLoss
+#check Qubits.Catalysis.step_output
+#check Qubits.Catalysis.chain
+#check Qubits.Catalysis.ccz_from_half
+#check Qubits.Catalysis.from_exponent
+#check Qubits.catalytic_rate
+#check Qubits.all_of_half_catalytic
+#check Qubits.hardness_equivalence_catalytic

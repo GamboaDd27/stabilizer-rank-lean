@@ -453,3 +453,104 @@ RankTransfer.Concentration.face_ccz_of_fidelity (seed : Concentration.CCZFidelit
 RankTransfer.Concentration.face_ccz_floor_of_fidelity (seed : Concentration.CCZFidelity) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ)
   (hl : δ < 1) :
   (1 - δ ^ 2) * (100279 / 100000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))
+'RankTransfer.Qubits.Concentrate.signal_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.turn_bloch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.exact_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.syndrome_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.product_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.probability_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.gap_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.positive_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.trim_free_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Trial.block_repetitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.local_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.reduced_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.reduced_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.qubit_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.qubit_success_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.qubit_ccz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.block_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RankTransfer.Qubits.Concentrate.probability : Ket Bool → ℝ :=
+fun v =>
+  ∑ y, if Qubits.Concentrate.trial.ok y = true then ‖(act (Qubits.Concentrate.trial.M y)) (copies 8 v)‖ ^ 2 else 0
+def RankTransfer.Concentration.qubitSuccess : Ket Bool → ℝ :=
+fun v => Concentration.success8 (Qubits.Parity.bloch v).x (Qubits.Parity.bloch v).y (Qubits.Parity.bloch v).z
+RankTransfer.Qubits.Concentrate.exact_output (v : Ket Bool) (y : Qubits.Concentrate.trial.Y)
+  (hy : Qubits.Concentrate.trial.ok y = true) :
+  (act (Qubits.Concentrate.trial.M y)) (copies 8 v) =
+    Qubits.Concentrate.signal (Qubits.Concentrate.orient y.1 v) • Concentration.ccz
+RankTransfer.Qubits.Concentrate.probability_eq {v : Ket Bool} (hv : ‖v‖ = 1) :
+  Qubits.Concentrate.probability v =
+    Concentration.success8 (Qubits.Parity.bloch v).x (Qubits.Parity.bloch v).y (Qubits.Parity.bloch v).z
+RankTransfer.Concentration.qubit_trials {x : Pauli.Q 1} (hx : ‖x‖ = 1) (n : ℕ) :
+  Nonempty
+    (Concentration.Runs (Qubits.blocks 1) (Qubits.blocks 3) x Concentration.ccz 8 n
+      (Concentration.success8 (Qubits.Parity.bloch (Qubits.Distill.single x)).x
+        (Qubits.Parity.bloch (Qubits.Distill.single x)).y (Qubits.Parity.bloch (Qubits.Distill.single x)).z))
+RankTransfer.Concentration.qubit_success_iff {x : Pauli.Q 1} (hx : ‖x‖ = 1) :
+  0 < Concentration.qubitSuccess (Qubits.Distill.single x) ↔ ¬Qubits.Ray 1 x
+RankTransfer.Concentration.qubit_ccz_bound (seed : Concentration.CCZFidelity) {x : Pauli.Q 1} (hx : ‖x‖ = 1) (m : ℕ)
+  {δ : ℝ} (hd : 0 ≤ δ) (hl : δ < 1) :
+  (1 - δ ^ 2) * (1 - Concentration.qubitSuccess (Qubits.Distill.single x) * (1 - Concentration.qCCZ))⁻¹ ^ (m / 8) ≤
+    ↑(chi (Qubits.blocks 1 m) δ (copies m x))
+RankTransfer.Concentration.block_trials {d : ℕ} (hd : 0 < d) {x : Pauli.Q d} (hx : ‖x‖ = 1) (hn : ¬Qubits.Ray d x) :
+  ∃ p v,
+    0 < p ∧
+      p ≤ 1 ∧
+        ‖v‖ = 1 ∧
+          ¬Qubits.Ray 1 (Qubits.Distill.liftOne v) ∧
+            0 < p ^ 8 * Concentration.qubitSuccess v ∧
+              p ^ 8 * Concentration.qubitSuccess v ≤ 1 ∧
+                ∀ (n : ℕ),
+                  Nonempty
+                    (Concentration.Runs (Qubits.blocks d) (Qubits.blocks 3) x Concentration.ccz 8 n
+                      (p ^ 8 * Concentration.qubitSuccess v))
+'RankTransfer.Qubits.Catalysis.step_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.step_tp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.step_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.joint_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.branch_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.computational_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.ccz_from_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.from_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.of_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.transfer_with_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.rank_bound_with_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.catalytic_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_of_half_catalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hardness_equivalence_catalytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RankTransfer.Concentration.FidelityWithLoss : {B : Type} → [Fintype B] → Family B → Ket B → ℝ → ℝ → Prop :=
+fun {B} [Fintype B] T τ q C =>
+  ∀ (j : ℕ),
+    0 < j → ∀ (r : ℕ) (v : Ket (Words j B)), RankLE (T j) r v → ‖inner ℂ (copies j τ) v‖ ^ 2 ≤ C * ↑r * q ^ j * ‖v‖ ^ 2
+RankTransfer.Qubits.Catalysis.step_output (t : Bool) :
+  (act (Qubits.Catalysis.step t)) (Qubits.Catalysis.joint Concentration.ccz) =
+    Qubits.magic.ofLp t • copies 3 Qubits.magic
+RankTransfer.Qubits.Catalysis.chain (j : ℕ) :
+  ∃ T, ∀ (y : T.Y), ∃ c, (act (T.M y)) (Qubits.Catalysis.start j) = c • copies (2 * j + 1) Qubits.magic
+RankTransfer.Qubits.Catalysis.ccz_from_half {j r : ℕ} {v : Ket (Words j Qubits.Concentrate.Triple)}
+  (hv : RankLE (Qubits.blocks 3 j) r v) :
+  ‖inner ℂ (copies j Concentration.ccz) v‖ ^ 2 * ↑(Qubits.halfRank (2 * j + 1)) ≤ 10 * ↑r * ‖v‖ ^ 2
+RankTransfer.Qubits.Catalysis.from_exponent {g : ℝ} (hg : 0 < g) {k₀ : ℕ}
+  (hk : ∀ k ≥ k₀, 2 ^ (g * ↑k) ≤ ↑(Qubits.halfRank k)) :
+  Concentration.FidelityWithLoss (Qubits.blocks 3) Concentration.ccz (2 ^ (-2 * g)) (10 * 2 ^ (g * ↑k₀))
+RankTransfer.Qubits.catalytic_rate (hard : Qubits.THard) :
+  ∃ g C,
+    0 < g ∧
+      1 ≤ C ∧
+        ∀ (d : ℕ),
+          0 < d →
+            ∀ (x : Pauli.Q d),
+              ‖x‖ = 1 →
+                ¬Qubits.Ray d x →
+                  ∃ p,
+                    0 < p ∧
+                      p ≤ 1 ∧
+                        ∀ (m : ℕ) (δ : ℝ),
+                          0 ≤ δ →
+                            δ < 1 →
+                              (1 - δ ^ 2) * (1 - p * (1 - 2 ^ (-2 * g)))⁻¹ ^ (m / 8) ≤
+                                C * ↑(chi (Qubits.blocks d m) δ (copies m x))
+RankTransfer.Qubits.all_of_half_catalytic (hard : Qubits.THard) : Qubits.AllHard
+RankTransfer.Qubits.hardness_equivalence_catalytic : Qubits.THard ↔ Qubits.AllHard

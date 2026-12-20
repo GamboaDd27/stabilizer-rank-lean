@@ -15,7 +15,7 @@ open Pauli Flagged
 
 namespace Survivors
 
-variable {Y : Type} {n k d : ℕ} (ok : Y → Bool) (y : Words n Y)
+variable {Y : Type} {n d : ℕ} (ok : Y → Bool) (y : Words n Y)
 
 /-- Number the successful positions. Any enumeration gives the same
 tensor power because all retained outputs are proportional to one ket. -/
@@ -53,10 +53,10 @@ def trim : Ket (Words n (Bits d)) →ₗ[ℂ] Ket (Words (count ok y) (Bits d)) 
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-variable (M : Y → Bits d → Bits k → ℂ)
+variable {A : Type} [Fintype A] (M : Y → Bits d → A → ℂ)
 
 theorem trim_norm (hz : ∀ t, ¬ ok t → ∀ b, b ≠ zeroWord d → ∀ a, M t b a = 0)
-    (v : Ket (Words n (Bits k))) :
+    (v : Ket (Words n A)) :
     ‖trim ok y (act (parallel (fun _ => M) y) v)‖^2 =
       ‖act (parallel (fun _ => M) y) v‖^2 := by
   rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
@@ -71,7 +71,7 @@ theorem trim_norm (hz : ∀ t, ¬ ok t → ∀ b, b ≠ zeroWord d → ∀ a, M 
       mul_eq_zero_of_left (Finset.prod_eq_zero (Finset.mem_univ i) (hz _ hi _ hw (a i))) _
   rw [h, norm_zero, zero_pow (by decide)]
 
-theorem trim_output (x : Q k) (u : Q d)
+theorem trim_output (x : Ket A) (u : Q d)
     (hs : ∀ t, ok t → ∃ c : ℂ, act (M t) x = c • u) :
     ∃ c : ℂ, trim ok y (act (parallel (fun _ => M) y) (copies n x)) =
       c • copies (count ok y) u := by

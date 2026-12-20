@@ -18,8 +18,13 @@ The table omits ordinary input conditions such as normalization and positivity o
 | [Section 5.1, numerical application](RankTransfer/MainResults.lean#L29) | None | `TFidelity` |
 | [Corollary 8, nonidentical qubits](RankTransfer/ProductCorollaries.lean#L41) | None | `THard` |
 | [Subexponential rank for vanishing mean gap](RankTransfer/ProductCorollaries.lean#L75) | None | None |
+| [Section 7, arbitrary pure qubits](RankTransfer/CCZ/Qubit.lean#L74) | None | None |
+| [Section 7, qubit rank bound](RankTransfer/ExactConcentration.lean#L24) | None | `CCZFidelity` |
 | [Section 7.1, exact CCZ outputs](RankTransfer/FaceTrials.lean#L16) | None | None |
 | [Section 7.1, quantitative rank bound](RankTransfer/FaceTrials.lean#L30) | None | `CCZFidelity` |
+| [Section 7.2, catalytic conversion](RankTransfer/Catalysis/Chain.lean#L65) | None | None |
+| [Section 7.2, catalytic rate](RankTransfer/CatalyticTransfer.lean#L18) | None | `THard` |
+| [Section 7.2, second equivalence proof](RankTransfer/CatalyticTransfer.lean#L73) | None | None |
 | [Proposition 10, parity branch](RankTransfer/Concrete.lean#L19) | None | `TFidelity` |
 
 For Theorem 2, $D$ bounds the number of qubits in each block. [Zero padding](RankTransfer/Padding.lean) preserves approximate rank and the best squared stabilizer overlap. [The fixed-width results](RankTransfer/MainResults.lean#L44) therefore apply to variable widths. Necessity uses positive error, while sufficiency is uniform in $0\leq\delta<1$.
@@ -38,21 +43,23 @@ The original theorem signatures and [locked statements](verification/Statements.
 ## Preparation and concentration
 
 - [`Qubits.steane_implementation`](RankTransfer/SteaneCircuit.lean#L64) proves the [finite circuit specification](RankTransfer/Assembly.lean#L21) for every width after a successful X/Z reduction path. For any chosen depth and positive retry count it supplies trace-preserving matrices, a bound on the single-output error, and preservation of stabilizer rays under parallel use. The latter applies even to stabilizers entangled across attempts. Lean [selects a sufficient depth and retry count](RankTransfer/Steane.lean#L120) and derives [Lemma 7](RankTransfer/MainResults.lean#L18) for any positive tolerance.
-- [`Concentration.face_trials`](RankTransfer/FaceTrials.lean#L16) proves [`FaceTrials`](RankTransfer/Concentration.lean#L145). The [eight-copy circuit](RankTransfer/CCZ/Trial.lean) has twelve accepted transcripts of probability $2/81$ each before refinement. Each gives the exact CCZ ket up to a scalar. [Repetition](RankTransfer/Distill/Repetition.lean) proves completeness and preservation of rays on arbitrary inputs and the product law on the face input. This proves the face specialization of the concentration formula. The general success formula for arbitrary pure qubits is outside this result.
+- [`Concentration.face_trials`](RankTransfer/FaceTrials.lean#L16) proves [`FaceTrials`](RankTransfer/Concentration.lean#L176). The [eight-copy circuit](RankTransfer/CCZ/Trial.lean) has twelve accepted transcripts of probability $2/81$ each before refinement. Each gives the exact CCZ ket up to a scalar. [Repetition](RankTransfer/Distill/Repetition.lean) proves completeness and preservation of rays on arbitrary inputs and the product law on the face input. The face case has total probability $8/27$.
+- [`Concentration.qubit_trials`](RankTransfer/CCZ/Qubit.lean#L74) proves the eight-copy success law for every normalized pure qubit. The [positivity criterion](RankTransfer/ExactConcentration.lean#L19) includes stabilizer inputs, on which the success probability is zero. [`block_trials`](RankTransfer/ExactConcentration.lean#L37) extends the construction to eight copies of a pure non-stabilizer block by requiring the same reduction path in each copy.
+- [Catalysis](RankTransfer/Catalysis/Chain.lean#L65) borrows one T state. Its [rank cost](RankTransfer/Catalysis/Rank.lean#L37) is at most a factor of two for the entire batch. The [finite overlap inequality](RankTransfer/Catalysis/Overlap.lean#L62) compares the CCZ overlap to T rank at error $1/2$ without any hardness assumption. Under `THard`, [`catalytic_rate`](RankTransfer/CatalyticTransfer.lean#L18) gives an exponential lower bound for repeated inputs. This argument leaves the numerical `CCZFidelity` and `TFidelity` estimates external.
 - [`Qubits.face_runs`](RankTransfer/FaceCircuit.lean#L90) constructs a witness for [`Face.Runs`](RankTransfer/Face.lean#L107) on `Concentration.faceKet` for every trial count. Its successful branch has probability $35/648$. The proof covers all measurement outcomes and completeness on arbitrary entangled inputs. [Python](check_face.py) independently checks the accepted branch.
 
 ## Hardness and overlap inputs
 
 - [`THard` and `AllHard`](RankTransfer/FromHalf.lean#L18) express eventual exponential growth for $T$ at error $1/2$ and the uniform repeated-input bound respectively. Theorem 1 works with any positive exponent in `THard`.
 - [`TFidelity`](RankTransfer/Qubits.lean#L114) bounds squared overlap with powers of $T$ by the rank times the squared norm and a factor $2^{-0.003403k}$. It is used in the numerical application and parity construction.
-- [`CCZFidelity`](RankTransfer/Concentration.lean#L132) uses the [general overlap predicate](RankTransfer/Concentration.lean#L20) with the factor $2^{-0.013612j}$. It is used in the separate CCZ estimate.
+- [`CCZFidelity`](RankTransfer/Concentration.lean#L163) uses the [general overlap predicate](RankTransfer/Concentration.lean#L20) with the factor $2^{-0.013612j}$. It is used in the separate CCZ estimate.
 
 The paper takes the last two estimates from Labib and Russo, Theorem 1. See [attribution and dependencies](ATTRIBUTION.md). The Lean development does not derive either estimate or the underlying arithmetic tensor geometry results.
 
 ## How to review a claim
 
-Run `bash verify.sh` from the repository root. The script checks that the 128 declarations selected in [Audit.lean](Audit.lean) use only `propext`, `Classical.choice` and `Quot.sound`. It also verifies the [SHA-256 digest](verification/statement_lock.sha256) of [Statements.lean](verification/Statements.lean) and asks Lean to type-check its five restatements and two examples. The [additional statement checks](verification/ConcreteStatements.lean) exercise the stronger signatures.
+Run `bash verify.sh` from the repository root. The script checks that the 160 declarations selected in [Audit.lean](Audit.lean) use only `propext`, `Classical.choice` and `Quot.sound`. It also verifies the [SHA-256 digest](verification/statement_lock.sha256) of [Statements.lean](verification/Statements.lean) and asks Lean to type-check its five restatements and two examples. The [additional statement checks](verification/ConcreteStatements.lean) exercise the stronger signatures.
 
 The [verification guide](verification/README.md) describes the checks and the optional comparison across revisions. The digest covers the review file. Its statements share the library's definitions, so changes to those definitions still require review. When intentionally editing a statement, compare the new type with the paper before updating its digest. The audit and statement checks cannot certify the external inputs or their physical interpretation.
 
-Lean derives [Corollary 8](paper/main.tex#L249) from the uniform row estimate and the exact qubit gap. The paper also gives a direct construction using independent coins. That construction and the [catalytic proof in Section 7.2](paper/main.tex#L321) remain outside this formalization.
+Lean derives [Corollary 8](paper/main.tex#L249) from the uniform row estimate and the exact qubit gap. The paper also gives a direct construction using independent coins. That alternative coin construction remains outside this formalization.

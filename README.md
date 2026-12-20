@@ -39,11 +39,14 @@ The formalization covers selected parts of the paper. Each declaration below is 
 | [Section 6.2](paper/main.tex#L278) · Growth implies positive gap | [`Products.variable_necessity`](RankTransfer/VariableWidth.lean#L99) | No hardness, structural or circuit hypothesis |
 | [Corollary 8](paper/main.tex#L249) · Nonidentical qubits | [`Products.nonidentical_qubits`](RankTransfer/ProductCorollaries.lean#L41) | One exponent and threshold for all rows at a fixed Bloch separation, assuming `THard` |
 | [Vanishing mean gap](paper/main.tex#L103) | [`Products.variable_subexponential`](RankTransfer/ProductCorollaries.lean#L75) | Subexponential rank at each fixed positive error, with no hardness hypothesis |
-| [Section 7.1](paper/main.tex#L309) · Exact CCZ concentration | [`Concentration.face_trials`](RankTransfer/FaceTrials.lean#L16) | Success probability $8/27$ on eight face-center inputs, with all repetitions proved |
+| [Section 7](paper/main.tex#L291) · Eight identical pure qubits | [`Concentration.qubit_trials`](RankTransfer/CCZ/Qubit.lean#L74) | Exact CCZ with probability $(1-x^6-y^6-z^6)/3$, for every repetition count |
+| [Section 7.1](paper/main.tex#L309) · Face-center specialization | [`Concentration.face_trials`](RankTransfer/FaceTrials.lean#L16) | Success probability $8/27$ on eight face-center inputs, with all repetitions proved |
 | [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) | Factor $1.00279$ per eight copies given only `CCZFidelity` |
+| [Section 7.2](paper/main.tex#L321) · Catalysis | [`Qubits.Catalysis.chain`](RankTransfer/Catalysis/Chain.lean#L65) | One T state and $j$ CCZ states give $2j+1$ T states on every branch |
+| [Section 7.2](paper/main.tex#L321) · Second proof of Theorem 1 | [`Qubits.hardness_equivalence_catalytic`](RankTransfer/CatalyticTransfer.lean#L73) | No hypotheses on the equivalence. The [quantitative bound](RankTransfer/CatalyticTransfer.lean#L18) assumes `THard`. |
 | [Proposition 10](paper/main.tex#L327) · Parity construction | [`Qubits.face_bound_concrete`](RankTransfer/Concrete.lean#L19) | Factor $1.000048$ per eight copies of `faceKet` given only `TFidelity` |
 
-[Section 9](paper/main.tex#L359) describes the earlier snapshot at `5b4bbe5`. The original theorem types and statement lock are preserved. The new results prove the [stabilizer laws](RankTransfer/NormalForm.lean), [arbitrary restrictions](RankTransfer/Slicing.lean), [padding](RankTransfer/Padding.lean), the [complete Steane circuit](RankTransfer/SteaneCircuit.lean), the [parity protocol](RankTransfer/FaceCircuit.lean) and the [exact CCZ protocol on the face state](RankTransfer/FaceTrials.lean). The [assumptions table](ASSUMPTIONS.md) distinguishes the two eight-copy protocols and lists the remaining inputs.
+[Section 9](paper/main.tex#L359) describes the earlier snapshot at `5b4bbe5`. The original theorem types and statement lock are preserved. The new results prove the [stabilizer laws](RankTransfer/NormalForm.lean), [arbitrary restrictions](RankTransfer/Slicing.lean), [padding](RankTransfer/Padding.lean), the [complete Steane circuit](RankTransfer/SteaneCircuit.lean), the [parity protocol](RankTransfer/FaceCircuit.lean) and the [eight-copy CCZ protocol](RankTransfer/ExactConcentration.lean) with [catalytic transfer](RankTransfer/CatalyticTransfer.lean). The [assumptions table](ASSUMPTIONS.md) distinguishes the two eight-copy protocols and lists the remaining inputs.
 
 ## Verification
 
@@ -55,7 +58,7 @@ cd stabilizer-rank-lean
 bash verify.sh
 ~~~
 
-The script builds with warnings treated as errors, checks [128 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
+The script builds with warnings treated as errors, checks [160 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
 
 <details>
 <summary>Inspect the central theorems in Lean</summary>
@@ -74,6 +77,10 @@ open RankTransfer
 #check Products.variable_necessity
 #check Products.nonidentical_qubits
 #check Products.variable_subexponential
+#check Concentration.qubit_trials
+#check Concentration.block_trials
+#check Qubits.Catalysis.ccz_from_half
+#check Qubits.hardness_equivalence_catalytic
 #check Concentration.face_trials
 #check Concentration.face_ccz_floor_of_fidelity
 #print axioms Products.variable_criterion_of_hard

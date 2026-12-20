@@ -14,7 +14,7 @@ open scoped ComplexConjugate
 namespace RankTransfer.Qubits.Distill
 open Pauli
 
-variable {k d : ℕ}
+variable {d : ℕ}
 
 def reset (keep : Bool) (z b a : Bits d) : ℂ :=
   if keep then
@@ -36,11 +36,11 @@ theorem reset_free (keep : Bool) (z : Bits d) : Free (reset keep z) := by
     · exact .const _
 
 namespace Trial
-variable (T : Trial (Bits k) (Bits d))
+variable {A : Type} [Fintype A] [DecidableEq A] [Ports A] (T : Trial A (Bits d))
 
 abbrev index := (Fintype.equivFin (T.Y × Bits d)).symm
 
-abbrev refineFlags : Trial (Bits k) (Bits d) where
+abbrev refineFlags : Trial A (Bits d) where
   Y := Fin (Fintype.card (T.Y × Bits d))
   M y := mm (reset (T.ok (T.index y).1) (T.index y).2) (T.M (T.index y).1)
   ok y := T.ok (T.index y).1
@@ -52,19 +52,19 @@ abbrev refineFlags : Trial (Bits k) (Bits d) where
   free y := (reset_free _ _).mm (T.free _)
 
 theorem refine_miss (y : T.refineFlags.Y) (h : ¬ T.refineFlags.ok y)
-    (b : Bits d) (hb : b ≠ zeroWord d) (a : Bits k) :
+    (b : Bits d) (hb : b ≠ zeroWord d) (a : A) :
     T.refineFlags.M y b a = 0 := by
   change ¬ T.ok (T.index y).1 at h
   simp [mm, reset, h, hb]
 
-private theorem kept (v : Q k) (y : T.Y) (hy : T.ok y) (z : Bits d) :
+private theorem kept (v : Ket A) (y : T.Y) (hy : T.ok y) (z : Bits d) :
     act (mm (reset (T.ok y) z) (T.M y)) v =
       if z = zeroWord d then act (T.M y) v else 0 := by
   rw [act_mm]
   apply PiLp.ext; intro b
   by_cases hz : z = zeroWord d <;> simp [reset, hy, hz]
 
-theorem refine_output {v : Q k} {u : Q d}
+theorem refine_output {v : Ket A} {u : Q d}
     (h : ∀ y, T.ok y → ∃ c : ℂ, act (T.M y) v = c • u)
     (y : T.refineFlags.Y) (hy : T.refineFlags.ok y) :
     ∃ c : ℂ, act (T.refineFlags.M y) v = c • u := by
@@ -75,7 +75,7 @@ theorem refine_output {v : Q k} {u : Q d}
   · exact h _ hy
   · exact ⟨0, (zero_smul _ u).symm⟩
 
-theorem refine_mass (v : Q k) :
+theorem refine_mass (v : Ket A) :
     (∑ y, if T.refineFlags.ok y then ‖act (T.refineFlags.M y) v‖^2 else 0) =
       ∑ y, if T.ok y then ‖act (T.M y) v‖^2 else 0 := by
   refine Eq.trans (T.index.sum_comp (fun y => if T.ok y.1 then

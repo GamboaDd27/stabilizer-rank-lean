@@ -21,17 +21,28 @@ def Fidelity (T : Family B) (τ : Ket B) (q : ℝ) : Prop :=
   ∀ j : ℕ, 0 < j → ∀ r : ℕ, ∀ v, RankLE (T j) r v →
     ‖⟪copies j τ, v⟫_ℂ‖ ^ 2 ≤ (r : ℝ) * q^j * ‖v‖ ^ 2
 
-theorem branch (h : Fidelity T τ q) (ht : ‖τ‖ = 1) (hq : 0 ≤ q)
+/-- Fixed overhead in an overlap estimate, independent of the
+number of successes. A single borrowed catalyst has such a cost. -/
+def FidelityWithLoss (T : Family B) (τ : Ket B) (q C : ℝ) : Prop :=
+  ∀ j : ℕ, 0 < j → ∀ r : ℕ, ∀ v, RankLE (T j) r v →
+    ‖⟪copies j τ, v⟫_ℂ‖ ^ 2 ≤ C * (r : ℝ) * q^j * ‖v‖ ^ 2
+
+theorem Fidelity.withLoss (h : Fidelity T τ q) : FidelityWithLoss T τ q 1 := by
+  simpa only [FidelityWithLoss, Fidelity, one_mul] using h
+
+variable {C : ℝ}
+
+theorem branch_with_loss (h : FidelityWithLoss T τ q C) (hC : 1 ≤ C) (ht : ‖τ‖ = 1) (hq : 0 ≤ q)
     {u v : Ket (Words j B)} (hu : ∃ c : ℂ, u = c • copies j τ)
     (hv : RankLE (T j) r v) (hr : 1 ≤ r) :
-    ‖u‖ ^ 2 - (r : ℝ) * (‖u‖ ^ 2 * q ^ j) ≤ ‖u - v‖ ^ 2 := by
+    ‖u‖ ^ 2 - C * (r : ℝ) * (‖u‖ ^ 2 * q ^ j) ≤ ‖u - v‖ ^ 2 := by
   by_cases hj : 0 < j
-  · have hsq : ‖⟪u, v⟫_ℂ‖ ^ 2 ≤ ((r : ℝ) * (‖u‖ ^ 2 * q ^ j)) * ‖v‖ ^ 2 := by
+  · have hsq : ‖⟪u, v⟫_ℂ‖ ^ 2 ≤ (C * (r : ℝ) * (‖u‖ ^ 2 * q ^ j)) * ‖v‖ ^ 2 := by
       obtain ⟨c,rfl⟩ := hu
       rw [inner_smul_left, norm_mul, RCLike.norm_conj, mul_pow, norm_smul,
         copies_unit ht, mul_one]
       exact (mul_le_mul_of_nonneg_left (h j hj r v hv) (sq_nonneg ‖c‖)).trans_eq (by ring)
-    let L := (r : ℝ) * (‖u‖ ^ 2 * q ^ j)
+    let L := C * (r : ℝ) * (‖u‖ ^ 2 * q ^ j)
     have hl : 0 ≤ L := by unfold L; positivity
     have hlin : RCLike.re ⟪u, v⟫_ℂ ≤ √L * ‖v‖ := by
       apply (RCLike.re_le_norm _).trans
@@ -45,7 +56,14 @@ theorem branch (h : Fidelity T τ q) (ht : ‖τ‖ = 1) (hq : 0 ≤ q)
     subst j
     rw [pow_zero, mul_one]
     have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
-    exact (sub_nonpos.mpr (le_mul_of_one_le_left (sq_nonneg _) hr')).trans (sq_nonneg _)
+    have hCr := one_le_mul_of_one_le_of_one_le hC hr'
+    exact (sub_nonpos.mpr (le_mul_of_one_le_left (sq_nonneg _) hCr)).trans (sq_nonneg _)
+
+theorem branch (h : Fidelity T τ q) (ht : ‖τ‖ = 1) (hq : 0 ≤ q)
+    {u v : Ket (Words j B)} (hu : ∃ c : ℂ, u = c • copies j τ)
+    (hv : RankLE (T j) r v) (hr : 1 ≤ r) :
+    ‖u‖ ^ 2 - (r : ℝ) * (‖u‖ ^ 2 * q ^ j) ≤ ‖u - v‖ ^ 2 := by
+  simpa only [one_mul] using branch_with_loss h.withLoss le_rfl ht hq hu hv hr
 
 /-- The n repetitions have independent transcript probabilities on the true
 input. Branch maps act on the full input space, including entangled vectors. -/
@@ -64,13 +82,13 @@ structure Runs (S : Family A) (T : Family B) (x : Ket A) (τ : Ket B)
 
 variable {S : Family A} {x : Ket A} {b n m : ℕ} {p : ℝ}
 
-theorem transfer (D : Runs S T x τ b n p) (hs : Fidelity T τ q)
+theorem transfer_with_loss (D : Runs S T x τ b n p) (hs : FidelityWithLoss T τ q C) (hC : 1 ≤ C)
     (hx : ‖x‖ = 1) (ht : ‖τ‖ = 1) (hq : 0 ≤ q) (hr : 1 ≤ r)
     (ha : Approx (S (n*b)) r δ (copies (n*b) x)) :
-    1 - δ ^ 2 ≤ (r : ℝ) * (1 - p * (1 - q)) ^ n := by
+    1 - δ ^ 2 ≤ C * (r : ℝ) * (1 - p * (1 - q)) ^ n := by
   obtain ⟨v, hv, he⟩ := ha
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun y _ =>
-    branch hs ht hq (D.out y) (hv.map (D.K y) (D.free y)) hr)
+    branch_with_loss hs hC ht hq (D.out y) (hv.map (D.K y) (D.free y)) hr)
   simp_rw [← map_sub] at hsum
   rw [Finset.sum_sub_distrib, D.complete, copies_unit hx, ← Finset.mul_sum, D.complete] at hsum
   simp_rw [D.law] at hsum
@@ -78,11 +96,17 @@ theorem transfer (D : Runs S T x τ b n p) (hs : Fidelity T τ q)
   have hsq := (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans he)).mpr he
   linarith
 
-theorem rank_bound (D : Runs S T x τ b (m / b) p) (hs : Fidelity T τ q)
+theorem transfer (D : Runs S T x τ b n p) (hs : Fidelity T τ q)
+    (hx : ‖x‖ = 1) (ht : ‖τ‖ = 1) (hq : 0 ≤ q) (hr : 1 ≤ r)
+    (ha : Approx (S (n*b)) r δ (copies (n*b) x)) :
+    1 - δ ^ 2 ≤ (r : ℝ) * (1 - p * (1 - q)) ^ n := by
+  simpa only [one_mul] using transfer_with_loss D hs.withLoss le_rfl hx ht hq hr ha
+
+theorem rank_bound_with_loss (D : Runs S T x τ b (m / b) p) (hs : FidelityWithLoss T τ q C) (hC : 1 ≤ C)
     (hx : ‖x‖ = 1) (ht : ‖τ‖ = 1) (hq : 0 < q) (hp : 0 ≤ p) (hp' : p ≤ 1)
     (hc : SliceClosed S) (hb : BasisClosed S) (hd : 0 ≤ δ) (hlt : δ < 1) :
     (1 - δ ^ 2) * (1 - p * (1 - q))⁻¹ ^ (m / b) ≤
-      (chi (S m) δ (copies m x) : ℝ) := by
+      C * (chi (S m) δ (copies m x) : ℝ) := by
   let r := chi (S m) δ (copies m x)
   have ha : Approx (S m) r δ (copies m x) := chi_attained hb hd _
   have hr : 1 ≤ r := by
@@ -102,7 +126,14 @@ theorem rank_bound (D : Runs S T x τ b (m / b) p) (hs : Fidelity T τ q)
     · rw [← h]; norm_num
     nlinarith [mul_pos h hq]
   rw [inv_pow, ← div_eq_mul_inv]
-  exact (div_le_iff₀ (pow_pos hpos _)).mpr (transfer D hs hx ht hq.le hr (ha'.discard hc hx))
+  exact (div_le_iff₀ (pow_pos hpos _)).mpr (transfer_with_loss D hs hC hx ht hq.le hr (ha'.discard hc hx))
+
+theorem rank_bound (D : Runs S T x τ b (m / b) p) (hs : Fidelity T τ q)
+    (hx : ‖x‖ = 1) (ht : ‖τ‖ = 1) (hq : 0 < q) (hp : 0 ≤ p) (hp' : p ≤ 1)
+    (hc : SliceClosed S) (hb : BasisClosed S) (hd : 0 ≤ δ) (hlt : δ < 1) :
+    (1 - δ ^ 2) * (1 - p * (1 - q))⁻¹ ^ (m / b) ≤
+      (chi (S m) δ (copies m x) : ℝ) := by
+  simpa only [one_mul] using rank_bound_with_loss D hs.withLoss le_rfl hx ht hq hp hp' hc hb hd hlt
 
 open Pauli Qubits
 

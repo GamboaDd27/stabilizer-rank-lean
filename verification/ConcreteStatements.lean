@@ -125,3 +125,49 @@ example (hz : Tendsto (fun m => (∑ i, gap (u m i)) / (m : ℝ)) atTop (𝓝 0)
     {δ : ℝ} (hd : 0 < δ) : ∀ c : ℝ, 0 < c → ∀ᶠ m : ℕ in atTop,
       (chi (Ray (∑ i, d m i)) δ (variableTensor (d m) (u m)) : ℝ) < (2 : ℝ) ^ (c*m) :=
   variable_subexponential h u hu hz hd
+
+section ExactOutputs
+omit h hu
+open RankTransfer.Qubits.Distill
+
+-- The probability is the sum of actual accepted branch masses.
+example (v : Ket Bool) (hv : ‖v‖ = 1) :
+    (∑ y, if Concentrate.trial.ok y then
+      ‖act (Concentrate.trial.M y) (copies 8 v)‖^2 else 0) =
+      (1 - (Parity.bloch v).x^6 - (Parity.bloch v).y^6 - (Parity.bloch v).z^6) / 3 :=
+  Concentrate.probability_eq hv
+
+example (x : Q 1) (hx : ‖x‖ = 1) (n : ℕ) :
+    Nonempty (Runs (blocks 1) (blocks 3) x ccz 8 n
+      ((1 - (Parity.bloch (single x)).x^6 - (Parity.bloch (single x)).y^6 -
+        (Parity.bloch (single x)).z^6) / 3)) :=
+  qubit_trials hx n
+
+example (x : Q 1) (hx : ‖x‖ = 1) :
+    0 < qubitSuccess (single x) ↔ ¬ Ray 1 x := qubit_success_iff hx
+
+example : qubitSuccess (single faceKet) = 8/27 := by
+  change qubitSuccess Parity.input = _
+  rw [qubitSuccess, Parity.input_eq]
+  exact face_probability
+
+example (j : ℕ) :
+    ∃ T : Trial (Bool × Words j (Bits 3)) (Bits (2*j+1)),
+      ∀ y, ∃ c : ℂ, act (T.M y) (Catalysis.joint (copies j ccz)) =
+        c • copies (2*j+1) magic := Catalysis.chain j
+
+example {j r : ℕ} (v : Ket (Words j (Bits 3))) (hv : RankLE (blocks 3 j) r v) :
+    ‖⟪copies j ccz,v⟫_ℂ‖^2 *
+      (chi (Ray (2*j+1)) (1/2) (copies (2*j+1) magic) : ℝ) ≤
+      10 * (r : ℝ) * ‖v‖^2 := Catalysis.ccz_from_half hv
+
+example (hard : THard) :
+    ∃ g C : ℝ, 0 < g ∧ 1 ≤ C ∧
+      ∀ (k : ℕ), 0 < k → ∀ x : Q k, ‖x‖ = 1 → ¬ Ray k x →
+      ∃ p : ℝ, 0 < p ∧ p ≤ 1 ∧ ∀ m : ℕ, ∀ δ : ℝ, 0 ≤ δ → δ < 1 →
+        (1 - δ^2) * (1 - p * (1 - (2 : ℝ)^(-2*g)))⁻¹ ^ (m / 8) ≤
+          C * (chi (blocks k m) δ (copies m x) : ℝ) := catalytic_rate hard
+
+example : THard ↔ AllHard := hardness_equivalence_catalytic
+
+end ExactOutputs
