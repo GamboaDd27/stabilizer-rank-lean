@@ -37,31 +37,41 @@ theorem product_upper (frames : BasisLaws d) (u : Fin m → Q d)
   exact Finset.prod_le_prod₀ (fun _ _ => sq_nonneg _) fun i _ =>
     local_cost (B i) (hu i) (hnear i) ht
 
-/-- This implication is independent of the T hypothesis and of distillation. -/
-theorem exponential_to_gap (frames : BasisLaws d) (u : Rows d)
-    (hu : ∀ m i, ‖u m i‖ = 1) (hd : 0 < δ)
-    (h : Exponential u δ) : PositiveGap u := by
-  obtain ⟨c,hc,n,hn⟩ := h
+/-- A single sufficiently long row with exponential rank has a positive
+mean gap. This finite implication gives both asymptotic directions. -/
+theorem gap_at_scale (frames : BasisLaws d) (hd : 0 < δ) {c : ℝ} (hc : 0 < c) :
+    ∃ a : ℝ, 0 < a ∧ ∃ n : ℕ, ∀ m ≥ n, ∀ u : Fin m → Q d, (∀ i, ‖u i‖ = 1) →
+      (2 : ℝ) ^ (c*m) ≤ (chi (blocks d m) δ (tensor u) : ℝ) →
+      a*m ≤ ∑ i, gap (u i) := by
   let t := Real.log 2 * c / 4
   have hlog := Real.log_pos (show (1:ℝ) < 2 by norm_num)
   have ht : 0 < t := by unfold t; positivity
   have hdim := dim_pos d
   obtain ⟨j,hj⟩ := exists_nat_ge (-(Real.log (δ^2)) / t)
-  refine ⟨t^2 / dim d, by positivity, max n j, fun m hm => ?_⟩
-  obtain ⟨hm₁,hm₂⟩ := max_le_iff.mp hm
+  refine ⟨t^2 / dim d, by positivity, j, fun m hm₂ u hu hrank => ?_⟩
   have hlogδ : -(Real.log (δ^2)) ≤ m * t :=
     (div_le_iff₀ ht).mp (hj.trans (Nat.cast_le.mpr hm₂))
-  have hlow : δ^2 * (2:ℝ) ^ (c*m) ≤ Real.exp (m*t + dim d/t * ∑ i, gap (u m i)) :=
-    (mul_le_mul_of_nonneg_left (hn m hm₁) (sq_nonneg δ)).trans
-      (product_upper frames _ (hu m) hd ht)
+  have hlow : δ^2 * (2:ℝ) ^ (c*m) ≤ Real.exp (m*t + dim d/t * ∑ i, gap (u i)) :=
+    (mul_le_mul_of_nonneg_left hrank (sq_nonneg δ)).trans
+      (product_upper frames _ hu hd ht)
   rw [Real.rpow_def_of_pos (by norm_num : (0:ℝ) < 2),
     ← Real.exp_log (show 0 < δ^2 by positivity), ← Real.exp_add, Real.exp_le_exp] at hlow
   have hident : Real.log 2 * (c*m) = 4*(m*t) := by unfold t; ring
-  have hge : (m:ℝ)*t ≤ dim d/t * ∑ i, gap (u m i) := by
+  have hge : (m:ℝ)*t ≤ dim d/t * ∑ i, gap (u i) := by
     linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) ht.le]
   rw [div_mul_eq_mul_div, le_div_iff₀ ht] at hge
   rw [div_mul_eq_mul_div, div_le_iff₀ hdim]
   linarith
+
+/-- This implication is independent of the T hypothesis and of distillation. -/
+theorem exponential_to_gap (frames : BasisLaws d) (u : Rows d)
+    (hu : ∀ m i, ‖u m i‖ = 1) (hd : 0 < δ)
+    (h : Exponential u δ) : PositiveGap u := by
+  obtain ⟨c,hc,n,hn⟩ := h
+  obtain ⟨a,ha,j,hj⟩ := gap_at_scale frames hd hc
+  refine ⟨a,ha,max n j,fun m hm => ?_⟩
+  obtain ⟨hm₁,hm₂⟩ := max_le_iff.mp hm
+  exact hj m hm₂ (u m) (hu m) (hn m hm₁)
 
 /-- Exact characterization at each fixed positive error below one. The sup
 in gap ranges over unit vectors in the same concrete Clifford-generated cone

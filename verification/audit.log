@@ -315,3 +315,141 @@ RankTransfer.Products.variable_criterion {D : ℕ} {δ : ℝ} {d : Products.Widt
   (h : ∀ (m : ℕ) (i : Fin m), d m i ≤ D) (realize : Qubits.SteaneImplementation D) (hard : Qubits.THard)
   (u : Products.VariableRows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) (hl : δ < 1) :
   Products.VariableExponential u δ ↔ Products.VariableGap u
+'RankTransfer.Qubits.Distill.Factor.sumBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.rayFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.mm_tp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Trial.rho_seq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Trial.rho_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.realize_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Code.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Code.accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Code.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.steane_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.retries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.finish_tp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.finish_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.steane_implementation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.finite_instrument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.finite_preparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hardness_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_pure_of_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.near_one_of_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.positive_to_uniform_of_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.product_criterion_of_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.variable_uniform_of_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.variable_criterion_of_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+RankTransfer.Qubits.steane_implementation (d : ℕ) : Qubits.SteaneImplementation d
+RankTransfer.Qubits.finite_preparation {d : ℕ} (hd : 0 < d) (x : Pauli.Q d) (hx : ‖x‖ = 1) (hns : ¬Qubits.Ray d x)
+  {ε : ℝ} (hε : 0 < ε) :
+  ∃ B,
+    0 < B ∧
+      ∃ Y M,
+        IsTP M ∧
+          (∀ (k : ℕ), ParallelFree (fun x => M) (grouped (Qubits.blocks d) k B) (Qubits.tRays k)) ∧
+            prob M (copies B x) true < ε
+RankTransfer.Qubits.hardness_equivalence : Qubits.THard ↔ Qubits.AllHard
+RankTransfer.Qubits.all_pure_of_fidelity (seed : Qubits.TFidelity) : Qubits.AllHard
+RankTransfer.Qubits.near_one_of_fidelity (seed : Qubits.TFidelity) (d : ℕ) :
+  0 < d →
+    ∀ (x : Pauli.Q d),
+      ‖x‖ = 1 →
+        ¬Qubits.Ray d x →
+          ∃ c α,
+            0 < c ∧
+              0 < α ∧
+                ∃ m₀,
+                  ∀ m ≥ m₀,
+                    ∀ (δ : ℝ),
+                      0 ≤ δ → δ ≤ 1 - Real.exp (-α * ↑m) → 2 ^ (c * ↑m) ≤ ↑(chi (Qubits.blocks d m) δ (copies m x))
+RankTransfer.Products.positive_to_uniform_of_hard {d : ℕ} (hd : 0 < d) (hard : Qubits.THard) (u : Products.Rows d)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) : Products.PositiveGap u → Products.UniformGrowth u
+RankTransfer.Products.product_criterion_of_hard {d : ℕ} {δ : ℝ} (hd : 0 < d) (hard : Qubits.THard) (u : Products.Rows d)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) (hl : δ < 1) :
+  Products.Exponential u δ ↔ Products.PositiveGap u
+RankTransfer.Products.variable_uniform_of_hard {D : ℕ} {w : Products.Widths} (hD : 0 < D)
+  (h : ∀ (m : ℕ) (i : Fin m), w m i ≤ D) (hard : Qubits.THard) (u : Products.VariableRows w)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hp : Products.VariableGap u) :
+  ∃ c, 0 < c ∧ ∃ m₀, ∀ m ≥ m₀, ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ Products.variableRank u m δ
+RankTransfer.Products.variable_criterion_of_hard {D : ℕ} {δ : ℝ} {w : Products.Widths} (hD : 0 < D)
+  (h : ∀ (m : ℕ) (i : Fin m), w m i ≤ D) (hard : Qubits.THard) (u : Products.VariableRows w)
+  (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1) (hδ : 0 < δ) (hl : δ < 1) :
+  Products.VariableExponential u δ ↔ Products.VariableGap u
+'RankTransfer.Products.uniform_for_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.gap_at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.qubit_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.uniform_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.nonidentical_qubits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.subexponential_of_mean_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Products.variable_subexponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RankTransfer.Products.peak : Ket Bool → ℝ :=
+fun v => max |(Qubits.Parity.bloch v).x| (max |(Qubits.Parity.bloch v).y| |(Qubits.Parity.bloch v).z|)
+def RankTransfer.Products.Subexponential : (ℕ → ℝ) → Prop :=
+fun r => ∀ (c : ℝ), 0 < c → ∀ᶠ (m : ℕ) in Filter.atTop, r m < 2 ^ (c * ↑m)
+RankTransfer.Products.qubit_gap {x : Pauli.Q 1} (hx : ‖x‖ = 1) :
+  Products.gap x = (1 - Products.peak (Qubits.Distill.single x)) / 2
+RankTransfer.Products.uniform_rows {d : ℕ} (hd : 0 < d) (hard : Qubits.THard) {a : ℝ} (ha : 0 < a) :
+  ∃ c,
+    0 < c ∧
+      ∃ n,
+        ∀ m ≥ n,
+          ∀ (u : Fin m → Pauli.Q d),
+            (∀ (i : Fin m), ‖u i‖ = 1) →
+              a * ↑m ≤ ∑ i, Products.gap (u i) →
+                ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ ↑(chi (Qubits.blocks d m) δ (tensor u))
+RankTransfer.Products.nonidentical_qubits (hard : Qubits.THard) {ε : ℝ} (hε : 0 < ε) :
+  ∃ c,
+    0 < c ∧
+      ∃ n,
+        ∀ m ≥ n,
+          ∀ (u : Fin m → Ket Bool),
+            (∀ (i : Fin m), ‖u i‖ = 1) →
+              (∀ (i : Fin m), Products.peak (u i) ≤ 1 - ε) →
+                ∀ (δ : ℝ), 0 ≤ δ → δ < 1 → (1 - δ ^ 2) * 2 ^ (c * ↑m) ≤ ↑(chi (Qubits.Ray m) δ (tensor u))
+RankTransfer.Products.subexponential_of_mean_gap {d : ℕ} (u : Products.Rows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1)
+  (h : Filter.Tendsto (fun m => (∑ i, Products.gap (u m i)) / ↑m) Filter.atTop (nhds 0)) {δ : ℝ} (hd : 0 < δ) :
+  Products.Subexponential fun m => Products.rankAt u m δ
+RankTransfer.Products.variable_subexponential {D : ℕ} {d : Products.Widths} (hD : ∀ (m : ℕ) (i : Fin m), d m i ≤ D)
+  (u : Products.VariableRows d) (hu : ∀ (m : ℕ) (i : Fin m), ‖u m i‖ = 1)
+  (h : Filter.Tendsto (fun m => (∑ i, Products.gap (u m i)) / ↑m) Filter.atTop (nhds 0)) {δ : ℝ} (hd : 0 < δ) :
+  Products.Subexponential fun m => Products.variableRank u m δ
+'RankTransfer.Qubits.Concentrate.projector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.first_tp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.first_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.decode_tp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.signal_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Concentrate.success_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Trial.refine_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Survivors.trim_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Survivors.trim_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.trim_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Distill.Trial.repetitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_ccz_of_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.face_ccz_floor_of_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+RankTransfer.Qubits.Concentrate.accepted (y : Qubits.Concentrate.trial.Y) (hy : Qubits.Concentrate.trial.ok y = true) :
+  ∃ c, (act (Qubits.Concentrate.trial.M y)) (copies 8 Qubits.Parity.input) = c • Concentration.ccz ∧ ‖c‖ ^ 2 = 2 / 81
+RankTransfer.Qubits.Concentrate.success_probability :
+  (∑ y,
+      if Qubits.Concentrate.trial.ok y = true then
+        ‖(act (Qubits.Concentrate.trial.M y)) (copies 8 Qubits.Parity.input)‖ ^ 2
+      else 0) =
+    8 / 27
+RankTransfer.Qubits.Distill.Trial.repetitions {k d : ℕ} (T : Qubits.Distill.Trial (Bits k) (Bits d)) (x : Pauli.Q 1)
+  (u : Pauli.Q d) (hx : ‖Qubits.Distill.single x‖ = 1) {p : ℝ}
+  (hp : (∑ y, if T.ok y = true then ‖(act (T.M y)) (copies k (Qubits.Distill.single x))‖ ^ 2 else 0) = p)
+  (hs : ∀ (y : T.Y), T.ok y = true → ∃ c, (act (T.M y)) (copies k (Qubits.Distill.single x)) = c • u) (n : ℕ) :
+  Nonempty (Concentration.Runs (Qubits.blocks 1) (Qubits.blocks d) x u k n p)
+RankTransfer.Concentration.face_trials : Concentration.FaceTrials
+RankTransfer.Concentration.face_ccz_of_fidelity (seed : Concentration.CCZFidelity) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ)
+  (hl : δ < 1) :
+  (1 - δ ^ 2) * Concentration.faceBase ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))
+RankTransfer.Concentration.face_ccz_floor_of_fidelity (seed : Concentration.CCZFidelity) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ)
+  (hl : δ < 1) :
+  (1 - δ ^ 2) * (100279 / 100000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))

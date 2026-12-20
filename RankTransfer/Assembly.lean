@@ -5,9 +5,9 @@ public import RankTransfer.Steane
 public import RankTransfer.Face
 
 /-!
-The concrete conditional statement. Besides the T overlap theorem the physical
-inputs are the structural stabilizer laws, closure under discarded Z measurements,
-and the finite circuit identities stated in SteaneImplementation.
+Interface between the finite circuit and the asymptotic estimates.
+SteaneCircuit proves the implementation. MainResults supplies it and
+the structural laws to the parameterized theorems.
 -/
 @[expose] public section
 noncomputable section
@@ -31,9 +31,13 @@ def SteaneImplementation (d : ℕ) : Prop :=
           prob M (copies B x) true ≤
             err (iterate u n) + (1 - p^(7^n : ℕ) * success u n)^r
 
-theorem build_preparation {d : ℕ} (hd : 0 < d) (laws : Laws Ray)
-    (realize : SteaneImplementation d) (x : Q d) (hx : ‖x‖ = 1) (hns : ¬ Ray d x) :
-    ∃ B, Nonempty (Preparation (blocks d) tRays x B) := by
+/-- A strict margin is needed for the neighborhood argument for unequal inputs. -/
+theorem finite_instrument {d : ℕ} (hd : 0 < d) (laws : Laws Ray)
+    (realize : SteaneImplementation d) (x : Q d) (hx : ‖x‖ = 1) (hns : ¬ Ray d x)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ B : ℕ, 0 < B ∧ ∃ (Y : ℕ) (M : Fin Y → Bool → Words B (Bits d) → ℂ),
+      IsTP M ∧ (∀ k, ParallelFree (fun _ : Fin k => M) (grouped (blocks d) k B) (tRays k)) ∧
+      prob M (copies B x) true < ε := by
   cases d with
   | zero => omega
   | succ d =>
@@ -42,10 +46,16 @@ theorem build_preparation {d : ℕ} (hd : 0 < d) (laws : Laws Ray)
       realize x hx w path hw hwR
     have he : 0 < 1 - a := by linarith
     obtain ⟨hl, hmid, hh⟩ := uniform_gap he (show a ≤ 1 - (1 - a) by linarith) hb hba hz hu
-    obtain ⟨n, r, hr, herror⟩ := finite_with_leaves (hl.trans_le hmid) hh hp hp1
-      (show (0 : ℝ) < 1/100000000 by norm_num)
+    obtain ⟨n, r, hr, herror⟩ := finite_with_leaves (hl.trans_le hmid) hh hp hp1 hε
     obtain ⟨Y, M, tp, free, bound⟩ := factory n r hr
-    exact ⟨r*7^n, ⟨⟨by positivity, Y, M, tp, bound.trans herror.le, free⟩⟩⟩
+    exact ⟨r*7^n, by positivity, Y, M, tp, free, bound.trans_lt herror⟩
+
+theorem build_preparation {d : ℕ} (hd : 0 < d) (laws : Laws Ray)
+    (realize : SteaneImplementation d) (x : Q d) (hx : ‖x‖ = 1) (hns : ¬ Ray d x) :
+    ∃ B, Nonempty (Preparation (blocks d) tRays x B) := by
+  obtain ⟨B, hB, Y, M, tp, free, he⟩ := finite_instrument hd laws realize x hx hns
+    (show (0 : ℝ) < 1/100000000 by norm_num)
+  exact ⟨B, ⟨⟨hB, Y, M, tp, he.le, free⟩⟩⟩
 
 /-- Uniform in the error. The exponent can depend on the fixed input state. -/
 theorem all_pure (seed : TFidelity) (laws : Laws Ray)

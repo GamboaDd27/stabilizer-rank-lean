@@ -93,30 +93,34 @@ theorem many_groups (C : Finset (LocalTest d g)) (ha : 0 < a)
   have hw := (mul_lt_mul_iff_left₀ hb).mp (hp.trans ht')
   linarith
 
-theorem positive_to_uniform (hd : 0 < d) (laws : Laws Ray)
+/-- At a fixed mean gap the exponent and threshold work simultaneously for
+all normalized rows. The row need not be chosen before the constants. -/
+theorem uniform_for_gap (hd : 0 < d) (laws : Laws Ray)
     (drop : RestrictionClosed (blocks d)) (realize : SteaneImplementation d)
-    (hard : THard) (u : Rows d) (hu : ∀ m i, ‖u m i‖ = 1)
-    (pos : PositiveGap u) : UniformGrowth u := by
+    (hard : THard) (ha : 0 < a) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n : ℕ, ∀ m ≥ n, ∀ u : Fin m → Q d,
+      (∀ i, ‖u i‖ = 1) → a*m ≤ ∑ i, gap (u i) →
+      ∀ δ : ℝ, 0 ≤ δ → δ < 1 →
+        (1 - δ^2) * (2 : ℝ) ^ (c*m) ≤ (chi (blocks d m) δ (tensor u) : ℝ) := by
   classical
   obtain ⟨g,hg,k₀,hk₀⟩ := hard
-  obtain ⟨a,ha,n₀,hgap⟩ := pos
   obtain ⟨C,hC⟩ := finite_cover hd laws realize hg (show 0 < a/2 by positivity)
   obtain ⟨f,hf,n₁,hcount⟩ := many_groups C ha hC
   let c := g*f/4
   have hc : 0 < c := by unfold c; positivity
   obtain ⟨n₂,hn₂⟩ := eventually_five hc
   obtain ⟨n₃,hn₃⟩ := exists_nat_ge ((k₀ : ℝ)/f)
-  refine ⟨c,hc,max (max n₀ n₁) (max n₂ n₃),?_⟩
-  intro m hm δ hdδ hlt
+  refine ⟨c,hc,max n₁ (max n₂ n₃),?_⟩
+  intro m hm u hu hgap δ hdδ hlt
   simp only [max_le_iff] at hm
-  obtain ⟨P,_,k,hk,hlen⟩ := hcount m hm.1.2 (u m) (hu m) (hgap m hm.1.1)
+  obtain ⟨P,_,k,hk,hlen⟩ := hcount m hm.1 u hu hgap
   have hkk : k₀ ≤ k := by
     have hh := (div_le_iff₀ hf).mp (hn₃.trans (Nat.cast_le.mpr hm.2.2))
     rw [mul_comm] at hh
     exact_mod_cast hh.trans hk
-  let r := chi (blocks d m) δ (tensor (u m))
-  have ha' : Approx (blocks d m) r δ (tensor (u m)) := chi_attained (blocks_basis d) hdδ _
-  obtain ⟨x,hx,hh⟩ := pack (hu m) drop ha' (hits P (u m)) hlen
+  let r := chi (blocks d m) δ (tensor u)
+  have ha' : Approx (blocks d m) r δ (tensor u) := chi_attained (blocks_basis d) hdδ _
+  obtain ⟨x,hx,hh⟩ := pack hu drop ha' (hits P u) hlen
   have hu' (i : Fin k) (j : Fin P.size) : ‖x i j‖ = 1 := by
     obtain ⟨a,_,e⟩ := hx i j
     rw [e, hu]
@@ -139,6 +143,16 @@ theorem positive_to_uniform (hd : 0 < d) (laws : Laws Ray)
       ring
     _ ≤ _ := (mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) he') hnon).trans hbound
+
+theorem positive_to_uniform (hd : 0 < d) (laws : Laws Ray)
+    (drop : RestrictionClosed (blocks d)) (realize : SteaneImplementation d)
+    (hard : THard) (u : Rows d) (hu : ∀ m i, ‖u m i‖ = 1)
+    (pos : PositiveGap u) : UniformGrowth u := by
+  obtain ⟨a,ha,n₀,hgap⟩ := pos
+  obtain ⟨c,hc,n,hr⟩ := uniform_for_gap hd laws drop realize hard ha
+  refine ⟨c,hc,max n₀ n,fun m hm => ?_⟩
+  obtain ⟨hm₀,hm'⟩ := max_le_iff.mp hm
+  exact hr m hm' (u m) (hu m) (hgap m hm₀)
 
 theorem uniform_to_exponential {u : Rows d} (h : UniformGrowth u)
     (hd : 0 ≤ δ) (hl : δ < 1) : Exponential u δ := by

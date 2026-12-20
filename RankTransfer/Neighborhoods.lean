@@ -91,28 +91,17 @@ theorem continuous_error {Y : Type} [Fintype Y] (M : Y → Bool → Words b (Bit
 theorem local_test (hd : 0 < d) (laws : Laws Ray) (realize : SteaneImplementation d)
     (hg : 0 < g) {x : Q d} (hx : ‖x‖ = 1) (hns : ¬ Ray d x) :
     ∃ P : LocalTest d g, x ∈ P.region := by
-  cases d with
-  | zero => omega
-  | succ d =>
-    obtain ⟨w, path, hw, hwR⟩ := Pauli.reduce laws d x hns
-    obtain ⟨a, b, z, p, hb, hba, hz, hu, ha, hp, hp1, factory⟩ :=
-      realize x hx w path hw hwR
-    have he : 0 < 1 - a := by linarith
-    obtain ⟨hl, hmid, hh⟩ := uniform_gap he (show a ≤ 1 - (1 - a) by linarith) hb hba hz hu
-    have htol : 0 < tolerance g := pow_pos
-      (sub_pos.mpr (Real.one_lt_rpow (by norm_num) (by positivity))) 2
-    obtain ⟨n, r, hr, herr⟩ := finite_with_leaves (hl.trans_le hmid) hh hp hp1 htol
-    obtain ⟨Y, M, tp, free, bound⟩ := factory n r hr
-    let B := r * 7^n
-    let U := {u : Fin B → Q (d+1) | prob M (tensor u) true < tolerance g}
-    have hop : IsOpen U := isOpen_lt (continuous_error M) continuous_const
-    have hm : (fun _ : Fin B => x) ∈ U := lt_of_le_of_lt bound herr
-    obtain ⟨ε,hε,hs⟩ := Metric.mem_nhds_iff.mp (hop.mem_nhds hm)
-    refine ⟨⟨Metric.ball x ε, Metric.isOpen_ball, B, by unfold B; positivity,
-      Y, M, tp, free, ?_⟩, Metric.mem_ball_self hε⟩
-    intro u hv
-    have hmem : u ∈ U := hs (Metric.mem_ball.mpr ((dist_pi_lt_iff hε).mpr hv))
-    exact le_of_lt hmem
+  obtain ⟨B, hB, Y, M, tp, free, bound⟩ :=
+    finite_instrument hd laws realize x hx hns (tolerance_pos hg)
+  let U := {u : Fin B → Q d | prob M (tensor u) true < tolerance g}
+  have hop : IsOpen U := isOpen_lt (continuous_error M) continuous_const
+  have hm : (fun _ : Fin B => x) ∈ U := bound
+  obtain ⟨ε,hε,hs⟩ := Metric.mem_nhds_iff.mp (hop.mem_nhds hm)
+  refine ⟨⟨Metric.ball x ε, Metric.isOpen_ball, B, hB,
+    Y, M, tp, free, ?_⟩, Metric.mem_ball_self hε⟩
+  intro u hv
+  have hmem : u ∈ U := hs (Metric.mem_ball.mpr ((dist_pi_lt_iff hε).mpr hv))
+  exact le_of_lt hmem
 
 theorem finite_cover (hd : 0 < d) (laws : Laws Ray) (realize : SteaneImplementation d)
     (hg : 0 < g) (ha : 0 < a) : ∃ C : Finset (LocalTest d g),

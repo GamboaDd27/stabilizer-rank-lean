@@ -101,66 +101,57 @@ theorem eventually_five {c : ℝ} (hc : 0 < c) :
   apply le_trans _ (Real.add_one_le_exp _)
   linarith
 
+theorem tolerance_pos (hg : 0 < g) : 0 < tolerance g := pow_pos (root_margin hg) 2
+
 /-- The forward implication uses only fixed-error T hardness, the structural
 laws and the operational specification. No assumed exponential fidelity. -/
 theorem all_of_half (laws : Laws Ray) (drop : ∀ d, SliceClosed (blocks d))
     (realize : ∀ d, SteaneImplementation d) (hard : THard) : AllHard := by
   obtain ⟨g, hg, k₀, hK⟩ := hard
   intro d hd x hx hns
-  cases d with
-  | zero => omega
-  | succ d =>
-    obtain ⟨w, path, hw, hwR⟩ := Pauli.reduce laws d x hns
-    obtain ⟨a, b, z, p, hb, hba, hz, hu, ha, hp, hp1, factory⟩ :=
-      realize (d+1) x hx w path hw hwR
-    have he : 0 < 1 - a := by linarith
-    obtain ⟨hl, hmid, hh⟩ := uniform_gap he (show a ≤ 1 - (1 - a) by linarith) hb hba hz hu
-    have htol : 0 < tolerance g := pow_pos (root_margin hg) 2
-    obtain ⟨n, r, hr, herror⟩ := finite_with_leaves (hl.trans_le hmid) hh hp hp1 htol
-    obtain ⟨Y, M, tp, free, bound⟩ := factory n r hr
-    let B := r * 7^n
-    have hB : 0 < B := by unfold B; positivity
-    let c : ℝ := g / (8 * B)
-    have hc : 0 < c := by unfold c; positivity
-    obtain ⟨n₀, h₀⟩ := eventually_five hc
-    refine ⟨c, hc, max (max B (k₀ * B)) n₀, ?_⟩
-    intro m hm δ hdδ hlt
-    obtain ⟨h₁, h₂⟩ := max_le_iff.mp hm
-    obtain ⟨hmB, hkm⟩ := max_le_iff.mp h₁
-    let k := m / B
-    have hk : k₀ ≤ k := (Nat.le_div_iff_mul_le hB).mpr hkm
-    let t := chi (blocks (d+1) m) δ (copies m x)
-    have ha₁ : Approx (blocks (d+1) m) t δ (copies m x) :=
-      chi_attained (blocks_basis _) hdδ _
-    have hlen : k * B + m % B = m := by
-      unfold k
-      rw [Nat.mul_comm, Nat.div_add_mod]
-    have ha₂ : Approx (blocks (d+1) (k * B + m % B)) t δ
-        (copies (k * B + m % B) x) := by rw [hlen]; exact ha₁
-    have hbound := blocks_from_half hg (hK k hk) (fun _ => tp)
-      (fun _ => copies_unit hx B) (fun _ => bound.trans herror.le) (free k)
-      (ha₂.discard (drop _) hx).group
-    have hfloor : m ≤ 2 * B * k := by
-      have h₃ := Nat.mod_lt m hB
-      have h₄ := Nat.le_mul_of_pos_right B (Nat.div_pos hmB hB)
-      unfold k at *
-      rw [Nat.mul_comm (m / B)] at hlen
-      rw [mul_assoc]
-      omega
-    have he' : c*m + c*m ≤ g/2 * k := by
-      have hreal : (m : ℝ) ≤ 2 * B * (k : ℝ) := by exact_mod_cast hfloor
-      unfold c
-      field_simp
-      linarith
-    have hnon : 0 ≤ 1 - δ ^ 2 := by nlinarith
-    apply le_of_mul_le_mul_left _ (show (0 : ℝ) < 5 by norm_num)
-    calc
-      _ ≤ (2:ℝ) ^ (c*m) * ((1-δ^2) * 2 ^ (c*m)) :=
-        mul_le_mul_of_nonneg_right (h₀ m h₂) (by positivity)
-      _ = (1-δ^2) * 2 ^ (c*m + c*m) := by
-        rw [Real.rpow_add (by norm_num : (0:ℝ) < 2)]
-        ring
-      _ ≤ _ := (mul_le_mul_of_nonneg_left
-        (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) he') hnon).trans hbound
+  obtain ⟨B, hB, Y, M, tp, free, bound⟩ :=
+    finite_instrument hd laws (realize d) x hx hns (tolerance_pos hg)
+  let c : ℝ := g / (8 * B)
+  have hc : 0 < c := by unfold c; positivity
+  obtain ⟨n₀, h₀⟩ := eventually_five hc
+  refine ⟨c, hc, max (max B (k₀ * B)) n₀, ?_⟩
+  intro m hm δ hdδ hlt
+  obtain ⟨h₁, h₂⟩ := max_le_iff.mp hm
+  obtain ⟨hmB, hkm⟩ := max_le_iff.mp h₁
+  let k := m / B
+  have hk : k₀ ≤ k := (Nat.le_div_iff_mul_le hB).mpr hkm
+  let t := chi (blocks d m) δ (copies m x)
+  have ha₁ : Approx (blocks d m) t δ (copies m x) :=
+    chi_attained (blocks_basis _) hdδ _
+  have hlen : k * B + m % B = m := by
+    unfold k
+    rw [Nat.mul_comm, Nat.div_add_mod]
+  have ha₂ : Approx (blocks d (k * B + m % B)) t δ
+      (copies (k * B + m % B) x) := by rw [hlen]; exact ha₁
+  have hbound := blocks_from_half hg (hK k hk) (fun _ => tp)
+    (fun _ => copies_unit hx B) (fun _ => bound.le) (free k)
+    (ha₂.discard (drop _) hx).group
+  have hfloor : m ≤ 2 * B * k := by
+    have h₃ := Nat.mod_lt m hB
+    have h₄ := Nat.le_mul_of_pos_right B (Nat.div_pos hmB hB)
+    unfold k at *
+    rw [Nat.mul_comm (m / B)] at hlen
+    rw [mul_assoc]
+    omega
+  have he' : c*m + c*m ≤ g/2 * k := by
+    have hreal : (m : ℝ) ≤ 2 * B * (k : ℝ) := by exact_mod_cast hfloor
+    unfold c
+    field_simp
+    linarith
+  have hnon : 0 ≤ 1 - δ ^ 2 := by nlinarith
+  apply le_of_mul_le_mul_left _ (show (0 : ℝ) < 5 by norm_num)
+  calc
+    _ ≤ (2:ℝ) ^ (c*m) * ((1-δ^2) * 2 ^ (c*m)) :=
+      mul_le_mul_of_nonneg_right (h₀ m h₂) (by positivity)
+    _ = (1-δ^2) * 2 ^ (c*m + c*m) := by
+      rw [Real.rpow_add (by norm_num : (0:ℝ) < 2)]
+      ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) he') hnon).trans hbound
 
 end RankTransfer.Qubits

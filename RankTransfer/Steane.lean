@@ -3,8 +3,8 @@ module
 public import RankTransfer.Core
 /-!
 Scalar part of the preparation. The Steane map and the probability of acceptance
-are the expressions of Reichardt, quant-ph/0411036, section II. Their realization
-by a stabilizer circuit is a separate physical input. The variable u is the
+are the expressions of Reichardt, quant-ph/0411036, section II. The circuit proof
+in Distill.Step derives both expressions. The variable u is the
 square of one of the two equal nonzero Bloch coordinates after H twirling.
 -/
 @[expose] public section

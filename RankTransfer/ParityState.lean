@@ -30,11 +30,13 @@ theorem trace_eq (v : Ket Bool) : (bloch v).t = ‖v‖ ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fintype.sum_bool, add_comm]
   rfl
 
+theorem input_ratio : input true = input false * (((↑(√3) : ℂ) - 1) * (1 + I) / 2) := by
+  change (‖rawF‖ : ℂ)⁻¹ * _ = ((‖rawF‖ : ℂ)⁻¹ * 1) * _
+  rw [mul_one]
+  rfl
+
 theorem input_eq : bloch input = Face.face := by
-  have hr : input true = input false * (((↑(√3) : ℂ) - 1) * (1 + I) / 2) := by
-    change (‖rawF‖ : ℂ)⁻¹ * _ = ((‖rawF‖ : ℂ)⁻¹ * 1) * _
-    rw [mul_one]
-    rfl
+  have hr := input_ratio
   have ht := trace_eq input
   rw [input_unit, one_pow] at ht
   have hs : (√3)^2 = 3 := Real.sq_sqrt (by norm_num)

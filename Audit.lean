@@ -126,3 +126,82 @@ open RankTransfer
 #check Products.variable_necessity
 #check Products.variable_uniform
 #check Products.variable_criterion
+
+-- Finite distillation and paper statements with the implementation supplied.
+#print axioms Qubits.Distill.Factor.sumBit
+#print axioms Qubits.Distill.rayFactor
+#print axioms Qubits.Distill.mm_tp
+#print axioms Qubits.Distill.Trial.rho_seq
+#print axioms Qubits.Distill.Trial.rho_batch
+#print axioms Qubits.Distill.realize_path
+#print axioms Qubits.Distill.leaf
+#print axioms Qubits.Distill.Code.complete
+#print axioms Qubits.Distill.Code.accepted
+#print axioms Qubits.Distill.Code.polynomial
+#print axioms Qubits.Distill.steane_step
+#print axioms Qubits.Distill.tree
+#print axioms Qubits.Distill.retries
+#print axioms Qubits.Distill.finish_tp
+#print axioms Qubits.Distill.finish_free
+#print axioms Qubits.Distill.error
+#print axioms Qubits.Distill.preserves
+#print axioms Qubits.steane_implementation
+#print axioms Qubits.finite_instrument
+#print axioms Qubits.finite_preparation
+#print axioms Qubits.hardness_equivalence
+#print axioms Qubits.all_pure_of_fidelity
+#print axioms Qubits.near_one_of_fidelity
+#print axioms Products.positive_to_uniform_of_hard
+#print axioms Products.product_criterion_of_hard
+#print axioms Products.variable_uniform_of_hard
+#print axioms Products.variable_criterion_of_hard
+#check Qubits.steane_implementation
+#check Qubits.finite_preparation
+#check Qubits.hardness_equivalence
+#check Qubits.all_pure_of_fidelity
+#check Qubits.near_one_of_fidelity
+#check Products.positive_to_uniform_of_hard
+#check Products.product_criterion_of_hard
+#check Products.variable_uniform_of_hard
+#check Products.variable_criterion_of_hard
+
+-- Uniform product estimates and the vanishing-gap upper bound.
+#print axioms Products.uniform_for_gap
+#print axioms Products.gap_at_scale
+#print axioms Products.qubit_gap
+#print axioms Products.uniform_rows
+#print axioms Products.nonidentical_qubits
+#print axioms Products.subexponential_of_mean_gap
+#print axioms Products.variable_subexponential
+#print Products.peak
+#print Products.Subexponential
+#check Products.qubit_gap
+#check Products.uniform_rows
+#check Products.nonidentical_qubits
+#check Products.subexponential_of_mean_gap
+#check Products.variable_subexponential
+
+-- Exact CCZ concentration, including rejection outcomes and arbitrary repetitions.
+#print axioms Qubits.Concentrate.projector
+#print axioms Qubits.Concentrate.first_tp
+#print axioms Qubits.Concentrate.first_success
+#print axioms Qubits.Concentrate.decode_tp
+#print axioms Qubits.Concentrate.projected
+#print axioms Qubits.Concentrate.output
+#print axioms Qubits.Concentrate.signal_mass
+#print axioms Qubits.Concentrate.accepted
+#print axioms Qubits.Concentrate.success_probability
+#print axioms Qubits.Distill.Trial.refine_mass
+#print axioms Qubits.Distill.Survivors.trim_norm
+#print axioms Qubits.Distill.Survivors.trim_output
+#print axioms Qubits.Distill.trim_free
+#print axioms Qubits.Distill.Trial.repetitions
+#print axioms Concentration.face_trials
+#print axioms Concentration.face_ccz_of_fidelity
+#print axioms Concentration.face_ccz_floor_of_fidelity
+#check Qubits.Concentrate.accepted
+#check Qubits.Concentrate.success_probability
+#check Qubits.Distill.Trial.repetitions
+#check Concentration.face_trials
+#check Concentration.face_ccz_of_fidelity
+#check Concentration.face_ccz_floor_of_fidelity

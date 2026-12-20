@@ -28,10 +28,10 @@ If the true outputs are independent, the last factor becomes $\prod_i(1+2\sqrt{p
 **Forward implication.** Suppose $T$ has an exponential lower bound with exponent $g>0$ at Euclidean error $1/2$.
 
 1. [`Pauli.reduce`](RankTransfer/Pauli.lean#L180) uses the stabilizer laws to find a sequence of single-qubit X or Z outcomes leaving a nonzero non-stabilizer qubit. This is Lemma 6.
-2. [`Steane.uniform_gap`](RankTransfer/Steane.lean#L16) and [`Steane.finite_with_leaves`](RankTransfer/Steane.lean#L120) give a finite depth and retry count for a chosen positive error tolerance. The [circuit hypothesis](RankTransfer/Assembly.lean#L21) supplies maps with the specified properties. Together these implement the part of Lemma 7 needed here.
-3. [`Approx.discard`](RankTransfer/Grouping.lean#L56) handles leftover copies. [`Qubits.all_of_half`](RankTransfer/FromHalf.lean#L106) groups the other copies into equal blocks and applies the finite transfer estimate. The tolerated single-output error is $(2^{g/4}-1)^2$.
+2. [`Steane.uniform_gap`](RankTransfer/Steane.lean#L16) and [`Steane.finite_with_leaves`](RankTransfer/Steane.lean#L120) give a finite depth and retry count for a chosen positive error tolerance. [`Qubits.steane_implementation`](RankTransfer/SteaneCircuit.lean#L64) constructs the matrices and proves the [specification](RankTransfer/Assembly.lean#L21). [Lemma 7](RankTransfer/MainResults.lean#L18) combines these facts.
+3. [`Approx.discard`](RankTransfer/Grouping.lean#L56) handles leftover copies. [`Qubits.all_of_half`](RankTransfer/FromHalf.lean#L108) groups the other copies into equal blocks and applies the finite transfer estimate. The tolerated single-output error is $(2^{g/4}-1)^2$.
 
-**Reverse implication.** [`Qubits.half_of_all`](RankTransfer/Equivalence.lean#L47) specializes the all-state bound to the unit $T$ state and error $1/2$, then absorbs the constant factor into a smaller exponent. [`Qubits.hardness_iff`](RankTransfer/Equivalence.lean#L65) joins both directions.
+**Reverse implication.** [`Qubits.half_of_all`](RankTransfer/Equivalence.lean#L47) specializes the all-state bound to the unit $T$ state and error $1/2$, then absorbs the constant factor into a smaller exponent. [`Qubits.hardness_equivalence`](RankTransfer/MainResults.lean#L26) joins both directions with the structural and circuit proofs supplied.
 
 ## 3. Products of different inputs · Theorem 2
 
@@ -39,7 +39,9 @@ For row $m$, each of the $m$ factors can be different. The fixed-width proof use
 
 ### Sufficiency
 
-One preparation that works with a strict margin on a fixed state also works on sufficiently close, possibly distinct inputs. [Continuity](RankTransfer/Neighborhoods.lean#L80) and a [finite cover](RankTransfer/Neighborhoods.lean#L117) give finitely many such preparations on states with gap at least $a/2$. A [counting argument](RankTransfer/Density.lean#L60) finds a single preparation that can be used on linearly many disjoint groups. [Selection](RankTransfer/Selection.lean#L49) and [packing](RankTransfer/Selection.lean#L78) handle nonconsecutive inputs. [`positive_to_uniform`](RankTransfer/Density.lean#L96) applies the same transfer bound as Theorem 1.
+One preparation that works with a strict margin on a fixed state also works on sufficiently close, possibly distinct inputs. [Continuity](RankTransfer/Neighborhoods.lean#L80) and a [finite cover](RankTransfer/Neighborhoods.lean#L106) give finitely many such preparations on states with gap at least $a/2$. A [counting argument](RankTransfer/Density.lean#L60) finds a single preparation that can be used on linearly many disjoint groups. [Selection](RankTransfer/Selection.lean#L49) and [packing](RankTransfer/Selection.lean#L78) handle nonconsecutive inputs. [`uniform_for_gap`](RankTransfer/Density.lean#L98) chooses the exponent and threshold before the row. [`positive_to_uniform`](RankTransfer/Density.lean#L147) then applies the estimate to an eventual lower bound on the mean gap.
+
+For **Corollary 8**, [`qubit_gap`](RankTransfer/QubitGap.lean#L116) computes the exact gap as half of one minus the largest absolute Bloch coordinate. Each qubit in the hypothesis contributes at least $\varepsilon/2$. [`nonidentical_qubits`](RankTransfer/ProductCorollaries.lean#L41) applies the row estimate and removes singleton block indices. Its constants work for every permitted product and every error below one.
 
 ### Necessity
 
@@ -49,7 +51,7 @@ $$
 \delta^2\chi_\delta(X_m)\leq \exp\left(mt+\frac{2^d}{t}\sum_{i=1}^{m}h(\psi_{m,i})\right).
 $$
 
-If rank is at least $2^{cm}$ eventually, choose $t=c\log(2)/4$. [`exponential_to_gap`](RankTransfer/ProductCriterion.lean#L41) derives an eventual mean gap of at least $t^2/2^d$. This argument uses no $T$ lower bound. [`product_criterion`](RankTransfer/ProductCriterion.lean#L70) combines the directions at fixed $0<\delta<1$.
+Choose $t=c\log(2)/4$ for a given $c>0$. [`gap_at_scale`](RankTransfer/ProductCriterion.lean#L42) shows that any sufficiently long row of rank at least $2^{cm}$ has mean gap at least $t^2/2^d$. This gives [necessity](RankTransfer/ProductCriterion.lean#L67). If the mean tends to zero, every sufficiently long row falls below that rank for each positive $c$. This proves [subexponential growth](RankTransfer/ProductCorollaries.lean#L64), including for [bounded variable widths](RankTransfer/ProductCorollaries.lean#L75), without a hardness hypothesis. [`product_criterion`](RankTransfer/ProductCriterion.lean#L80) combines the directions at fixed $0<\delta<1$.
 
 ## 4. Quantitative examples
 
@@ -57,15 +59,26 @@ These applications use separate overlap estimates. The main equivalence does not
 
 | Application | Formal route |
 | --- | --- |
-| Section 5.1, repeated inputs | [`independent_blocks`](RankTransfer/Rate.lean#L103) and [`finite_chi`](RankTransfer/Universal.lean#L67) use error at most $10^{-8}$ per preparation. [`all_pure_near_one`](RankTransfer/Assembly.lean#L61) handles the near-one error window. |
-| Lemma 9 and Section 7.1, exact CCZ successes | [`Flagged.moment`](RankTransfer/Flagged.lean#L67) sums over the success count. [`Concentration.rank_bound`](RankTransfer/Concentration.lean#L81) gives the transfer factor. [`face_probability`](RankTransfer/Concentration.lean#L111) and [`face_ccz_floor`](RankTransfer/Concentration.lean#L182) specialize to the face-center state. |
-| Proposition 10, approximate $T$ outputs | [`Face.output_eq`](RankTransfer/Face.lean#L48) and [`Face.error_bound`](RankTransfer/Face.lean#L56) check the scalar recursion. [`Flagged.transfer`](RankTransfer/Flagged.lean#L86) and [`Qubits.face_bound`](RankTransfer/Assembly.lean#L73) transfer the estimate. [`check_face.py`](check_face.py) checks the successful branch independently. |
+| Section 5.1, repeated inputs | [`independent_blocks`](RankTransfer/Rate.lean#L103) and [`finite_chi`](RankTransfer/Universal.lean#L67) use error at most $10^{-8}$ per preparation. [`near_one_of_fidelity`](RankTransfer/MainResults.lean#L32) handles the near-one error window. |
+| Lemma 9 and Section 7.1, exact CCZ successes | [`Flagged.moment`](RankTransfer/Flagged.lean#L67) sums over the success count. [`Concentration.rank_bound`](RankTransfer/Concentration.lean#L81) gives the transfer factor. [`face_trials`](RankTransfer/FaceTrials.lean#L16) supplies the circuit and [`face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) gives the rational lower bound. |
+| Proposition 10, approximate $T$ outputs | [`Face.output_eq`](RankTransfer/Face.lean#L48) and [`Face.error_bound`](RankTransfer/Face.lean#L56) check the scalar recursion. [`Flagged.transfer`](RankTransfer/Flagged.lean#L86) and [`Qubits.face_bound`](RankTransfer/Assembly.lean#L83) transfer the estimate. [`check_face.py`](check_face.py) checks the successful branch independently. |
 
 The [assumption table](ASSUMPTIONS.md) gives the precise input for each application. The two eight-copy protocols have different success probabilities and different target states.
 
 ## 5. Concrete proofs
 
 **Clifford structure.** [Pauli conjugation](RankTransfer/PauliOrbit.lean) pulls a relative Pauli word through the preparation of one row. A Hadamard mixes the rows. The [two-point calculation](RankTransfer/TwoPoint.lean) handles the basis case, and [LinkedRows](RankTransfer/LinkedRows.lean) transports it back. This proves [closure under slicing](RankTransfer/Slicing.lean), including zero outcomes. The [finite amplitude patterns](RankTransfer/RaySupport.lean) make the set of possible squared overlaps finite. A [reversible preparation](RankTransfer/CliffordBasis.lean) extends the maximizing ray to a basis. [Disjoint register products](RankTransfer/RegisterProduct.lean) supply tensor closure.
+
+**Steane preparation.** The success flag selects terms in an unnormalized density matrix. Completeness always sums over every transcript.
+
+1. [PathSum](RankTransfer/Distill/PathSum.lean) proves that diagonal phases and equality constraints preserve rays even on shared wires. Summing over a hidden bit uses a fresh uniform qubit, a Hadamard and a zero outcome. [Trial](RankTransfer/Distill/Trial.lean) uses these facts to compose branch matrices and proves the tensor rule for successful outputs.
+2. [Measurement](RankTransfer/Distill/Measurement.lean) realizes each X/Z path with all measurement outcomes. [Orientation](RankTransfer/Distill/Orientation.lean) places the two largest Bloch magnitudes along positive X and Z. [Leaf](RankTransfer/Distill/Leaf.lean) averages the identity and Hadamard branches, keeping their total probability $p$.
+3. [Code](RankTransfer/Distill/Code.lean) labels the 128 basis words by a logical bit, a simplex word index and a three-bit offset. A Walsh transform on the index gives three further syndrome bits. The zero syndrome accepts. [Step](RankTransfer/Distill/Step.lean) sums over the 64 pairs of simplex words to derive $D(u)/64$ and $u(N(u)/D(u))^2$, then proves the depth-$n$ formula.
+4. [Retry](RankTransfer/Distill/Retry.lean) keeps the first success and measures each discarded qubit. If an attempt succeeds with probability $q$, the total successful weight is $1-(1-q)^r$. [Readout](RankTransfer/Distill/Readout.lean) rotates the successful output, resets to $|0\rangle$ on total failure and expresses the result in the translated $T$ basis. [SteaneCircuit](RankTransfer/SteaneCircuit.lean) proves parallel preservation for globally entangled stabilizers.
+
+**Exact CCZ concentration.** [Syndrome](RankTransfer/CCZ/Syndrome.lean) labels the complementary pairs of eight-bit words by parity and two three-bit registers. [Cycle](RankTransfer/CCZ/Cycle.lean) proves completeness of the four joint syndrome branches. [Symmetry](RankTransfer/CCZ/Symmetry.lean) reduces the three accepted cases to a common projection on the face input.
+
+[Readout](RankTransfer/CCZ/Readout.lean) measures one triple in the X basis and corrects the other. The four odd outcomes cancel the constant part of the [amplitudes](RankTransfer/CCZ/Profile.lean). [Output](RankTransfer/CCZ/Output.lean) identifies the exact CCZ ket and [Trial](RankTransfer/CCZ/Trial.lean) sums the twelve accepted probabilities to $8/27$. [Reset](RankTransfer/Distill/Reset.lean) records failed outputs and resets their registers. [Survivors](RankTransfer/Distill/Survivors.lean) removes these known zeros without losing norm. [Repetition](RankTransfer/Distill/Repetition.lean) constructs the variable-width branch maps for every number of attempts.
 
 **Parity circuit.** [ParityTree](RankTransfer/ParityTree.lean) uses seven CNOT parity checks on disjoint inputs. [ParityState](RankTransfer/ParityState.lean) proves that the accepted amplitudes have the Bloch coordinates of `Face.output`. [ParityTrial](RankTransfer/ParityTrial.lean) measures the last wire on rejection. [ParityBatch](RankTransfer/ParityBatch.lean) collects successes for any number of attempts, retaining the output coefficient for each transcript. [FaceCircuit](RankTransfer/FaceCircuit.lean) converts output coordinates to the translated $T$ basis and constructs `Face.Runs`.
 

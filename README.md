@@ -20,11 +20,11 @@ $$
 \chi_\delta(\Phi^{\otimes m}) \geq (1-\delta^2)\cdot 2^{c_\Phi m}.
 $$
 
-Lean proves the **equivalence** given the finite Steane circuit specification. To infer the second statement by this route, one must supply a proof of the first.
+Lean proves the **equivalence** with no hypotheses. An exponential lower bound for powers of $T$ at error $1/2$ remains an external input when using the forward implication.
 
 **Different inputs.** For each pure block, take one minus its largest squared overlap with a normalized stabilizer state. Under the $T$-state hypothesis, Theorem 2 says that at any fixed $0<\delta<1$, approximate rank grows exponentially in the number of blocks exactly when the average of these gaps stays bounded away from zero. The blocks have bounded size and may be internally entangled. The approximating stabilizers may be entangled across all blocks.
 
-For example, a fixed positive fraction of blocks uniformly separated from stabilizers suffices, even if all other blocks are stabilizers. When the mean gap tends to zero, the paper gives subexponential approximations at every fixed positive error **without a hardness assumption**.
+For example, a fixed positive fraction of blocks uniformly separated from stabilizers suffices, even if all other blocks are stabilizers. When the mean gap tends to zero, Lean proves the existence of subexponential approximations at every fixed positive error **without a hardness assumption**.
 
 ## Paper and Lean
 
@@ -32,14 +32,18 @@ The formalization covers selected parts of the paper. Each declaration below is 
 
 | Paper | Lean declaration | Scope |
 | --- | --- | --- |
-| [Theorem 1](paper/main.tex#L69) · Fixed-error equivalence | [`Qubits.hardness_iff_concrete`](RankTransfer/Concrete.lean#L26) | Requires the Steane implementation. The reverse implication needs no circuit hypothesis. |
-| [Theorem 2](paper/main.tex#L91) · Product criterion | [`Products.variable_criterion`](RankTransfer/VariableWidth.lean#L114) | Bounded widths, assuming $T$ hardness and a Steane implementation at the common upper bound |
-| [Section 6.1](paper/main.tex#L271) · Positive gap implies growth | [`Products.variable_uniform`](RankTransfer/VariableWidth.lean#L105) | Same inputs, uniform in $0\leq\delta<1$ |
+| [Theorem 1](paper/main.tex#L69) · Fixed-error equivalence | [`Qubits.hardness_equivalence`](RankTransfer/MainResults.lean#L26) | No hypotheses |
+| [Lemma 7](paper/main.tex#L211) · Finite preparation | [`Qubits.finite_preparation`](RankTransfer/MainResults.lean#L18) | Any positive error tolerance on a pure non-stabilizer input |
+| [Theorem 2](paper/main.tex#L91) · Product criterion | [`Products.variable_criterion_of_hard`](RankTransfer/MainResults.lean#L63) | Bounded widths, assuming only `THard` |
+| [Section 6.1](paper/main.tex#L271) · Positive gap implies growth | [`Products.variable_uniform_of_hard`](RankTransfer/MainResults.lean#L56) | Same inputs, uniform in $0\leq\delta<1$ |
 | [Section 6.2](paper/main.tex#L278) · Growth implies positive gap | [`Products.variable_necessity`](RankTransfer/VariableWidth.lean#L99) | No hardness, structural or circuit hypothesis |
-| [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor_concrete`](RankTransfer/Concrete.lean#L34) | Factor $1.00279$ per eight copies given `FaceTrials` and `CCZFidelity` |
+| [Corollary 8](paper/main.tex#L249) · Nonidentical qubits | [`Products.nonidentical_qubits`](RankTransfer/ProductCorollaries.lean#L41) | One exponent and threshold for all rows at a fixed Bloch separation, assuming `THard` |
+| [Vanishing mean gap](paper/main.tex#L103) | [`Products.variable_subexponential`](RankTransfer/ProductCorollaries.lean#L75) | Subexponential rank at each fixed positive error, with no hardness hypothesis |
+| [Section 7.1](paper/main.tex#L309) · Exact CCZ concentration | [`Concentration.face_trials`](RankTransfer/FaceTrials.lean#L16) | Success probability $8/27$ on eight face-center inputs, with all repetitions proved |
+| [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) | Factor $1.00279$ per eight copies given only `CCZFidelity` |
 | [Proposition 10](paper/main.tex#L327) · Parity construction | [`Qubits.face_bound_concrete`](RankTransfer/Concrete.lean#L19) | Factor $1.000048$ per eight copies of `faceKet` given only `TFidelity` |
 
-[Section 9](paper/main.tex#L359) describes the earlier snapshot at `5b4bbe5`. The original theorem types and statement lock are preserved. The new results prove the [stabilizer laws](RankTransfer/NormalForm.lean), [arbitrary restrictions](RankTransfer/Slicing.lean), [padding](RankTransfer/Padding.lean) and the [parity protocol](RankTransfer/FaceCircuit.lean). The [assumptions table](ASSUMPTIONS.md) distinguishes the two eight-copy protocols and lists the remaining inputs.
+[Section 9](paper/main.tex#L359) describes the earlier snapshot at `5b4bbe5`. The original theorem types and statement lock are preserved. The new results prove the [stabilizer laws](RankTransfer/NormalForm.lean), [arbitrary restrictions](RankTransfer/Slicing.lean), [padding](RankTransfer/Padding.lean), the [complete Steane circuit](RankTransfer/SteaneCircuit.lean), the [parity protocol](RankTransfer/FaceCircuit.lean) and the [exact CCZ protocol on the face state](RankTransfer/FaceTrials.lean). The [assumptions table](ASSUMPTIONS.md) distinguishes the two eight-copy protocols and lists the remaining inputs.
 
 ## Verification
 
@@ -51,7 +55,7 @@ cd stabilizer-rank-lean
 bash verify.sh
 ~~~
 
-The script builds with warnings treated as errors, checks [77 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
+The script builds with warnings treated as errors, checks [128 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
 
 <details>
 <summary>Inspect the central theorems in Lean</summary>
@@ -60,13 +64,19 @@ The script builds with warnings treated as errors, checks [77 declarations](Audi
 import RankTransfer
 open RankTransfer
 
-#check Qubits.hardness_iff_concrete
+#check Qubits.steane_implementation
+#check Qubits.finite_preparation
+#check Qubits.hardness_equivalence
 #check Qubits.face_bound_concrete
 #print Qubits.THard
 #print Qubits.AllHard
-#check Products.variable_criterion
+#check Products.variable_criterion_of_hard
 #check Products.variable_necessity
-#print axioms Products.variable_criterion
+#check Products.nonidentical_qubits
+#check Products.variable_subexponential
+#check Concentration.face_trials
+#check Concentration.face_ccz_floor_of_fidelity
+#print axioms Products.variable_criterion_of_hard
 ~~~
 
 For the full list, run `lake env lean Audit.lean` after building the project.
