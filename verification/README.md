@@ -9,11 +9,23 @@ From the repository root, run `bash verify.sh`. The [workflow](../.github/workfl
 | Check | What to inspect |
 | --- | --- |
 | Lean build | [`lakefile.toml`](../lakefile.toml) and [the pinned revisions](../lake-manifest.json). The [recorded build](build.log) used local mirrors of the pinned dependencies. Leave `LEAN_PACKAGE_OVERRIDE` unset for the ordinary Git-based build. |
-| Axiom audit | [`Audit.lean`](../Audit.lean) selects 160 declarations and prints types and definitions. [`check_audit.py`](check_audit.py) checks the set of names, count and axiom lists. See the [recorded audit](audit.log). |
-| Statement review | [`Statements.lean`](Statements.lean) restates the main equivalence, product criterion, necessity and two quantitative bounds. Lean checks each proof term against the displayed type. Two examples exercise the definitions. [`ConcreteStatements.lean`](ConcreteStatements.lean) separately checks finite preparation for every positive tolerance, the unconditional equivalence, and both product criteria under `THard`. It also checks the uniform constants in Corollary 8, the subexponential bound for both versions of the register, and exact CCZ trials with probability $8/27$. It expands the arbitrary-qubit probability, checks the one-catalyst output for every success count, and checks both the finite overlap inequality and the catalytic rate. The numerical face-center CCZ bound uses only `CCZFidelity`. [The digest](statement_lock.sha256) covers `Statements.lean` alone. |
+| Axiom audit | [`Audit.lean`](../Audit.lean) selects 184 declarations and prints types and definitions. [`check_audit.py`](check_audit.py) checks the set of names, count and axiom lists. See the [recorded audit](audit.log). |
+| Original statements | [`Statements.lean`](Statements.lean) checks five parameterized theorems and two examples. Its [original digest](statement_lock.sha256) is unchanged. |
+| Concrete statements | [`ConcreteStatements.lean`](ConcreteStatements.lean) checks the two main results, Proposition 5, the product corollaries, exact trials, catalysis, the overlap equivalences and the numerical rates. The [v1 digest](concrete-v1.sha256) covers this file and the [25 concrete targets](comparator-concrete.json). |
+| Kernel replay | CI exports the 25 targets and their dependencies and asks Lean to replay the export in a fresh kernel. Both comparison lists must be subsets of the axiom audit. |
 | Parity calculation | [Recorded output](face.log) for the all-even branch on eight face-center inputs. This calculation uses SymPy independently of Lean. |
 
-The digest covers one file. It gives reviewers a specific statement change to examine if the formalization evolves. A change in a shared definition may require review even if the digest stays the same. For intentional edits, verify the mathematical changes before regenerating the digest with `shasum -a 256 verification/Statements.lean > verification/statement_lock.sha256` from the project root.
+Both digests protect review text. Changes to shared definitions still need mathematical review. Keep the original digest for historical comparisons. Review intentional changes to the concrete statements and target list before recording a new version.
+
+To reproduce the CI replay after `bash verify.sh`, use the following commands from the repository root. Allow about 240 MiB for the concrete export.
+
+~~~sh
+exports="$(mktemp -d)"
+python3 verification/export.py --concrete "$exports/concrete.ndjson" &&
+"$(lean --print-prefix)/bin/leanchecker" --from-export "$exports/concrete.ndjson"
+~~~
+
+This replay checks one export. Comparing revisions is a separate operation.
 
 ## Optional comparison between two revisions
 
@@ -33,6 +45,6 @@ lake comparator --config "$reviewer/comparator.json" \
 
 The last command requires Linux with working Bubblewrap isolation. The ordinary project build and statement checks do not require it. See `lake help comparator` for platform requirements and trust assumptions.
 
-The [configuration](comparator.json) selects five theorem names. Both inputs come from explicit exports. The challenge name labels the reviewed snapshot. Comparator checks statement agreement and the permitted axioms, then replays the solution export in Lean's kernel. Only a successful exit from the full command counts as a completed Comparator run.
+The [default configuration](comparator.json) selects five original theorem names. To compare two revisions that contain all the new declarations, add `--concrete` to both export commands and use `comparator-concrete.json` for the Comparator configuration. Both inputs come from explicit exports. The challenge name labels the reviewed snapshot. Comparator checks statement agreement and the permitted axioms, then replays the solution export in Lean's kernel. Only a successful exit from the full command counts as a completed Comparator run.
 
 A successful comparison concerns the supplied exports. Record their source revisions and the origin of the trusted reference separately. Comparing revisions preserves the reference's meaning only to the extent that its definitions and theorem statements already express the intended mathematics.

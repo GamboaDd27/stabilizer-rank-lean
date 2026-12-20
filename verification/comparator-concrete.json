@@ -1,0 +1,36 @@
+{
+  "challenge_module": "ReviewedConcreteRankTransfer",
+  "solution_module": "RankTransfer",
+  "theorem_names": [
+    "RankTransfer.Qubits.finite_transfer",
+    "RankTransfer.Qubits.finite_transfer_uniform",
+    "RankTransfer.Qubits.finite_preparation",
+    "RankTransfer.Qubits.hardness_equivalence",
+    "RankTransfer.Products.product_criterion_of_hard",
+    "RankTransfer.Products.variable_criterion_of_hard",
+    "RankTransfer.Products.variable_uniform_of_hard",
+    "RankTransfer.Products.variable_necessity",
+    "RankTransfer.Products.nonidentical_qubits",
+    "RankTransfer.Products.variable_subexponential",
+    "RankTransfer.Concentration.qubit_trials",
+    "RankTransfer.Concentration.qubit_success_iff",
+    "RankTransfer.Concentration.block_trials",
+    "RankTransfer.Concentration.face_ccz_floor_of_fidelity",
+    "RankTransfer.Qubits.Catalysis.chain",
+    "RankTransfer.Qubits.Catalysis.ccz_from_half",
+    "RankTransfer.Qubits.hardness_equivalence_catalytic",
+    "RankTransfer.Qubits.face_bound_concrete",
+    "RankTransfer.Concentration.FidelityWithLoss.remove_loss",
+    "RankTransfer.Qubits.Catalysis.ccz_of_t",
+    "RankTransfer.Qubits.hardness_iff_t_overlap",
+    "RankTransfer.Qubits.hardness_iff_ccz_overlap",
+    "RankTransfer.Qubits.catalytic_rate_of_exponent",
+    "RankTransfer.Qubits.finite_transfer_of_exponent",
+    "RankTransfer.Qubits.face_catalytic_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

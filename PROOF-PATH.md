@@ -13,7 +13,7 @@ The two main results share a transfer argument. To see why it is useful, imagine
 | Lemma 3 | [`Instrument.whole`](RankTransfer/Core.lean#L129) | Bound the effect of approximation error simultaneously across the entire output basis. |
 | Equation (6) | [`parallel_tp`](RankTransfer/Tensor.lean#L98), [`root_factor`](RankTransfer/Tensor.lean#L140) | On a product input the probability term factors over independent preparations. |
 | Lemma 4 | [`Averaging.half_to_overlap`](RankTransfer/Averaging.lean#L83), [`Qubits.overlap_from_half`](RankTransfer/Reflections.lean#L170) | Average Clifford translates to convert a bound at one error into a bound on individual coordinates. |
-| Proposition 5 | [`Qubits.blocks_from_half`](RankTransfer/FromHalf.lean#L48) | Combine these facts at the sufficient error threshold for a positive exponent. |
+| Proposition 5 | [`Qubits.finite_transfer`](RankTransfer/FiniteTransfer.lean#L88), [`finite_transfer_uniform`](RankTransfer/FromHalf.lean#L62) | Equation (8) keeps each error probability. [Parallel preparations](RankTransfer/FiniteTransfer.lean#L98) give the law used in [`blocks_from_half`](RankTransfer/FromHalf.lean#L75). |
 
 For output-basis probabilities $P(a)$, rank budget $r$ and squared overlap bound $rq$ on unit vectors of rank at most $r$, Lemma 3 gives
 
@@ -21,7 +21,7 @@ $$
 1-\delta^2 \leq rq\left(\sum_a \sqrt{P(a)}\right)^2.
 $$
 
-If the true outputs are independent, the last factor becomes $\prod_i(1+2\sqrt{p_i(1-p_i)})$. This is a mathematical test in a basis. The circuit does not need to measure in that basis. Independence is imposed on the true input and the preparation attempts. The proof allows an arbitrary global approximant.
+If the true outputs are independent, the last factor becomes $\prod_i(1+2\sqrt{p_i(1-p_i)})$. This is a mathematical test in a basis. The circuit does not need to measure in that basis. The [identity](RankTransfer/FiniteTransfer.lean#L17) needs independence only of the test outcomes on the true input. The proof allows an arbitrary global approximant.
 
 ## 2. Repeated inputs · Theorem 1
 
@@ -29,7 +29,7 @@ If the true outputs are independent, the last factor becomes $\prod_i(1+2\sqrt{p
 
 1. [`Pauli.reduce`](RankTransfer/Pauli.lean#L180) uses the stabilizer laws to find a sequence of single-qubit X or Z outcomes leaving a nonzero non-stabilizer qubit. This is Lemma 6.
 2. [`Steane.uniform_gap`](RankTransfer/Steane.lean#L16) and [`Steane.finite_with_leaves`](RankTransfer/Steane.lean#L120) give a finite depth and retry count for a chosen positive error tolerance. [`Qubits.steane_implementation`](RankTransfer/SteaneCircuit.lean#L64) constructs the matrices and proves the [specification](RankTransfer/Assembly.lean#L21). [Lemma 7](RankTransfer/MainResults.lean#L18) combines these facts.
-3. [`Approx.discard`](RankTransfer/Grouping.lean#L56) handles leftover copies. [`Qubits.all_of_half`](RankTransfer/FromHalf.lean#L108) groups the other copies into equal blocks and applies the finite transfer estimate. The tolerated single-output error is $(2^{g/4}-1)^2$.
+3. [`Approx.discard`](RankTransfer/Grouping.lean#L56) handles leftover copies. [`Qubits.all_of_half`](RankTransfer/FromHalf.lean#L98) groups the other copies into equal blocks and applies the finite transfer estimate. The tolerated single-output error is $(2^{g/4}-1)^2$.
 
 **Reverse implication.** [`Qubits.half_of_all`](RankTransfer/Equivalence.lean#L47) specializes the all-state bound to the unit $T$ state and error $1/2$, then absorbs the constant factor into a smaller exponent. [`Qubits.hardness_equivalence`](RankTransfer/MainResults.lean#L26) joins both directions with the structural and circuit proofs supplied.
 
@@ -61,7 +61,7 @@ These applications use separate overlap estimates. The main equivalence does not
 | --- | --- |
 | Section 5.1, repeated inputs | [`independent_blocks`](RankTransfer/Rate.lean#L103) and [`finite_chi`](RankTransfer/Universal.lean#L67) use error at most $10^{-8}$ per preparation. [`near_one_of_fidelity`](RankTransfer/MainResults.lean#L32) handles the near-one error window. |
 | Lemma 9 and Section 7.1, exact CCZ successes | [`Flagged.moment`](RankTransfer/Flagged.lean#L67) sums over the success count. [`Concentration.rank_bound`](RankTransfer/Concentration.lean#L131) gives the transfer factor. [`face_trials`](RankTransfer/FaceTrials.lean#L16) supplies the circuit and [`face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) gives the rational lower bound. |
-| Section 7.2, catalysis | [`ccz_from_half`](RankTransfer/Catalysis/Overlap.lean#L62) converts an arbitrary T rank at error $1/2$ to a finite CCZ overlap estimate. [`all_of_half_catalytic`](RankTransfer/CatalyticTransfer.lean#L57) applies this to `THard`. |
+| Section 7.2, catalysis | [`ccz_from_half`](RankTransfer/Catalysis/Overlap.lean#L76) converts an arbitrary T rank at error $1/2$ to a finite CCZ overlap estimate. [`all_of_half_catalytic`](RankTransfer/CatalyticTransfer.lean#L73) applies this to `THard`. |
 | Proposition 10, approximate $T$ outputs | [`Face.output_eq`](RankTransfer/Face.lean#L48) and [`Face.error_bound`](RankTransfer/Face.lean#L56) check the scalar recursion. [`Flagged.transfer`](RankTransfer/Flagged.lean#L86) and [`Qubits.face_bound`](RankTransfer/Assembly.lean#L83) transfer the estimate. [`check_face.py`](check_face.py) checks the successful branch independently. |
 
 The [assumption table](ASSUMPTIONS.md) gives the precise input for each application. The two eight-copy protocols have different success probabilities and different target states.
@@ -92,7 +92,7 @@ The last equality uses $x^2+y^2+z^2=1$. [Qubit](RankTransfer/CCZ/Qubit.lean) rel
 1. [Gate](RankTransfer/Catalysis/Gate.lean) implements the Clifford gates and parity measurement on one T and one CCZ state. [Action](RankTransfer/Catalysis/Action.lean) computes both outcome vectors. Each is a scalar multiple of three T states.
 2. [Wiring](RankTransfer/Catalysis/Wiring.lean) sets two outputs aside and passes the third to the next step. [Chain](RankTransfer/Catalysis/Chain.lean) gives $2j+1$ T outputs for $j$ successes, including the untouched catalyst for $j=0$.
 3. [Rank](RankTransfer/Catalysis/Rank.lean) expands the one borrowed state in its two computational coordinates. Each branch therefore takes rank $r$ to rank at most $2r$. [Overlap](RankTransfer/Catalysis/Overlap.lean) uses completeness and Cauchy–Schwarz to sum the squared amplitudes. The resulting bound multiplies the squared CCZ overlap by the T rank at error $1/2$ on $2j+1$ qubits and bounds that product by $10r$ times the squared norm.
-4. [Fidelity](RankTransfer/Catalysis/Fidelity.lean) turns a T exponent $g$ valid from length $k_0$ into the factor $q=2^{-2g}$ per success with a single loss $C=10\cdot 2^{g k_0}$. [Transfer with loss](RankTransfer/Concentration.lean#L105) retains every outcome, giving the base $(1-p(1-q))^{-1}$ per eight inputs. [CatalyticTransfer](RankTransfer/CatalyticTransfer.lean) absorbs $C$ into the exponent uniformly in the error.
+4. [Tensor powers](RankTransfer/TensorPower.lean#L88) remove the fixed constant first from the T overlap estimate and then from [catalysis](RankTransfer/Catalysis/Fidelity.lean#L59). For an eventual T exponent $g$, the CCZ factor is $q=2^{-2g}$ at every positive length. [Exact transfer](RankTransfer/CatalyticTransfer.lean#L29) gives the base $(1-p(1-q))^{-1}$ per eight inputs with no extra prefactor. See the [addendum](paper/lean-addendum.md) for the calculation and the improved face-center rate.
 
 **Parity circuit.** [ParityTree](RankTransfer/ParityTree.lean) uses seven CNOT parity checks on disjoint inputs. [ParityState](RankTransfer/ParityState.lean) proves that the accepted amplitudes have the Bloch coordinates of `Face.output`. [ParityTrial](RankTransfer/ParityTrial.lean) measures the last wire on rejection. [ParityBatch](RankTransfer/ParityBatch.lean) collects successes for any number of attempts, retaining the output coefficient for each transcript. [FaceCircuit](RankTransfer/FaceCircuit.lean) converts output coordinates to the translated $T$ basis and constructs `Face.Runs`.
 

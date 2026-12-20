@@ -6,7 +6,7 @@
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-24557a)](lean-toolchain)
 [![mathlib v4.37.0](https://img.shields.io/badge/mathlib-v4.37.0-24557a)](lakefile.toml)
 
-**[Read the paper](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Proof guide](PROOF-PATH.md) · [Assumptions](ASSUMPTIONS.md) · [Verify locally](#verification)**
+**[Read the paper](paper/main.pdf) · [Lean addendum](paper/lean-addendum.md) · [LaTeX source](paper/main.tex) · [Proof guide](PROOF-PATH.md) · [Assumptions](ASSUMPTIONS.md) · [Verify locally](#verification)**
 
 How many stabilizer states does it take to approximate a product of pure quantum states? For repeated copies of a fixed non-stabilizer state, it suffices to establish exponential growth for powers of $|T\rangle$ at Euclidean error $1/2$. Under the same hypothesis, an average overlap criterion determines when exponential growth persists even if every factor is different.
 
@@ -33,6 +33,7 @@ The formalization covers selected parts of the paper. Each declaration below is 
 | Paper | Lean declaration | Scope |
 | --- | --- | --- |
 | [Theorem 1](paper/main.tex#L69) · Fixed-error equivalence | [`Qubits.hardness_equivalence`](RankTransfer/MainResults.lean#L26) | No hypotheses |
+| [Proposition 5](paper/main.tex#L171) · Independent output errors | [`Qubits.finite_transfer`](RankTransfer/FiniteTransfer.lean#L88) | Product bound at one length, plus its [uniform consequence](RankTransfer/FromHalf.lean#L62) |
 | [Lemma 7](paper/main.tex#L211) · Finite preparation | [`Qubits.finite_preparation`](RankTransfer/MainResults.lean#L18) | Any positive error tolerance on a pure non-stabilizer input |
 | [Theorem 2](paper/main.tex#L91) · Product criterion | [`Products.variable_criterion_of_hard`](RankTransfer/MainResults.lean#L63) | Bounded widths, assuming only `THard` |
 | [Section 6.1](paper/main.tex#L271) · Positive gap implies growth | [`Products.variable_uniform_of_hard`](RankTransfer/MainResults.lean#L56) | Same inputs, uniform in $0\leq\delta<1$ |
@@ -43,8 +44,12 @@ The formalization covers selected parts of the paper. Each declaration below is 
 | [Section 7.1](paper/main.tex#L309) · Face-center specialization | [`Concentration.face_trials`](RankTransfer/FaceTrials.lean#L16) | Success probability $8/27$ on eight face-center inputs, with all repetitions proved |
 | [Section 7.1](paper/main.tex#L309) · Face-center bound via CCZ | [`Concentration.face_ccz_floor_of_fidelity`](RankTransfer/FaceTrials.lean#L30) | Factor $1.00279$ per eight copies given only `CCZFidelity` |
 | [Section 7.2](paper/main.tex#L321) · Catalysis | [`Qubits.Catalysis.chain`](RankTransfer/Catalysis/Chain.lean#L65) | One T state and $j$ CCZ states give $2j+1$ T states on every branch |
-| [Section 7.2](paper/main.tex#L321) · Second proof of Theorem 1 | [`Qubits.hardness_equivalence_catalytic`](RankTransfer/CatalyticTransfer.lean#L73) | No hypotheses on the equivalence. The [quantitative bound](RankTransfer/CatalyticTransfer.lean#L18) assumes `THard`. |
+| [Section 7.2](paper/main.tex#L321) · Second proof of Theorem 1 | [`Qubits.hardness_equivalence_catalytic`](RankTransfer/CatalyticTransfer.lean#L79) | No hypotheses on the equivalence. The [quantitative bound](RankTransfer/CatalyticTransfer.lean#L29) assumes `THard`. |
 | [Proposition 10](paper/main.tex#L327) · Parity construction | [`Qubits.face_bound_concrete`](RankTransfer/Concrete.lean#L19) | Factor $1.000048$ per eight copies of `faceKet` given only `TFidelity` |
+
+### Further consequences in Lean
+
+The [addendum](paper/lean-addendum.md) proves that fixed-error T hardness is equivalent to the existence of exponential squared-overlap decay for [T](RankTransfer/CatalyticTransfer.lean#L93) and separately for [CCZ](RankTransfer/CatalyticTransfer.lean#L83). Tensor powers remove the constant in the catalytic rate. With `TFidelity` alone, [exact concentration followed by catalysis](RankTransfer/OverlapConsequences.lean#L79) gives a face-center factor of **1.001396** per eight copies. The larger factor **1.00279** still uses `CCZFidelity`.
 
 [Section 9](paper/main.tex#L359) describes the earlier snapshot at `5b4bbe5`. The original theorem types and statement lock are preserved. The new results prove the [stabilizer laws](RankTransfer/NormalForm.lean), [arbitrary restrictions](RankTransfer/Slicing.lean), [padding](RankTransfer/Padding.lean), the [complete Steane circuit](RankTransfer/SteaneCircuit.lean), the [parity protocol](RankTransfer/FaceCircuit.lean) and the [eight-copy CCZ protocol](RankTransfer/ExactConcentration.lean) with [catalytic transfer](RankTransfer/CatalyticTransfer.lean). The [assumptions table](ASSUMPTIONS.md) distinguishes the two eight-copy protocols and lists the remaining inputs.
 
@@ -58,7 +63,7 @@ cd stabilizer-rank-lean
 bash verify.sh
 ~~~
 
-The script builds with warnings treated as errors, checks [160 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
+The script builds with warnings treated as errors, checks [184 declarations](Audit.lean) against Lean's standard axiom list (`propext`, `Classical.choice`, `Quot.sound`) and type-checks [the locked statements](verification/Statements.lean) and [the concrete corollaries](verification/ConcreteStatements.lean). A [second digest](verification/concrete-v1.sha256) covers the concrete statements and their comparison targets. CI also replays the concrete export in a fresh Lean kernel. The [local audit log](verification/audit.log) shows the hypotheses that remain in the theorem types. The Verify badge tracks GitHub Actions on the main branch.
 
 <details>
 <summary>Inspect the central theorems in Lean</summary>
@@ -67,10 +72,15 @@ The script builds with warnings treated as errors, checks [160 declarations](Aud
 import RankTransfer
 open RankTransfer
 
+#check Qubits.finite_transfer
+#check Qubits.finite_transfer_of_exponent
 #check Qubits.steane_implementation
 #check Qubits.finite_preparation
 #check Qubits.hardness_equivalence
 #check Qubits.face_bound_concrete
+#check Qubits.face_catalytic_bound
+#check Qubits.hardness_iff_t_overlap
+#check Qubits.hardness_iff_ccz_overlap
 #print Qubits.THard
 #print Qubits.AllHard
 #check Products.variable_criterion_of_hard

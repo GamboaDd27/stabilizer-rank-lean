@@ -1,6 +1,6 @@
 module
 
-public import RankTransfer.Reflections
+public import RankTransfer.FiniteTransfer
 public import RankTransfer.Assembly
 
 /-!
@@ -24,72 +24,62 @@ def AllHard : Prop :=
     ∃ c : ℝ, 0 < c ∧ ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ δ : ℝ, 0 ≤ δ → δ < 1 →
       (1 - δ^2) * (2 : ℝ) ^ (c * m) ≤ (chi (blocks d m) δ (copies m x) : ℝ)
 
-private theorem shift_overlap (hk : (2 : ℝ) ^ (g * k) ≤ (halfRank k : ℝ))
-    (a : Bits k) (w : Q k) (hw : RankLE (tRays k) r w) :
-    ‖⟪EuclideanSpace.basisFun (Bits k) ℂ a, w⟫_ℂ‖ ^ 2 ≤
-      (r : ℝ) * (5 / 2 ^ (g * k)) * ‖w‖ ^ 2 := by
-  have h := overlap_from_half _ (hw.map _ (t_closed k a))
-  rw [permute_sq] at h
-  have he : permute (toggle a) w (zeroWord k) = w a := by
-    change w (toggle a (zeroWord k)) = w a
-    rw [show toggle a (zeroWord k) = a by funext i; simp [toggle, zeroWord]]
-  rw [he] at h
-  rw [basis_coeff, show (r : ℝ) * (5 / 2 ^ (g * k)) * ‖w‖ ^ 2 =
-      5 * r * ‖w‖ ^ 2 / 2 ^ (g * k) by ring]
-  exact (le_div_iff₀ (by positivity)).mpr ((mul_le_mul_of_nonneg_left hk (sq_nonneg _)).trans h)
-
 def tolerance (g : ℝ) := ((2 : ℝ) ^ (g / 4) - 1) ^ 2
 
 private theorem root_margin (hg : 0 < g) : 0 < (2 : ℝ) ^ (g / 4) - 1 :=
   sub_pos.mpr (Real.one_lt_rpow (by norm_num) (by positivity))
 
+private theorem factor_lower (hg : 0 < g) {p : ℝ} (hp : 0 ≤ p) (he : p ≤ tolerance g) :
+    (2 : ℝ) ^ (g / 2) ≤ 2 ^ g / (1 + 2 * √(p * (1 - p))) := by
+  have hs : √(p * (1 - p)) ≤ (2 : ℝ) ^ (g / 4) - 1 :=
+    Real.sqrt_le_iff.mpr ⟨(root_margin hg).le,
+      (mul_le_of_le_one_right hp (by linarith)).trans he⟩
+  have h₂ : (2 : ℝ) ^ (g / 2) = (2 ^ (g / 4 : ℝ)) ^ 2 := by
+    rw [sq, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
+    ring_nf
+  apply (le_div_iff₀ (by positivity)).mpr
+  calc
+    _ ≤ (2 : ℝ) ^ (g / 2) * 2 ^ (g / 2) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      rw [h₂]
+      nlinarith [sq_nonneg ((2 : ℝ) ^ (g / 4) - 1)]
+    _ = _ := by rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2), add_halves]
+
+private theorem uniform_of_product {p : Fin k → ℝ} (hg : 0 < g)
+    (hp : ∀ i, 0 ≤ p i) (he : ∀ i, p i ≤ tolerance g)
+    (h : (1 - δ ^ 2) / 5 * (∏ i, (2 : ℝ) ^ g / (1 + 2 * √(p i * (1 - p i)))) ≤ (r : ℝ)) :
+    (1 - δ ^ 2) * (2 : ℝ) ^ (g / 2 * k) ≤ 5 * r := by
+  by_cases hd : 0 ≤ 1 - δ ^ 2
+  · have hprod := Finset.prod_le_prod₀ (s := Finset.univ)
+      (fun _ _ => by positivity) (fun i _ => factor_lower hg (hp i) (he i))
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      ← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2)] at hprod
+    have hb := (mul_le_mul_of_nonneg_left hprod (div_nonneg hd (by norm_num : (0:ℝ) ≤ 5))).trans h
+    linarith
+  · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hd) (by positivity)).trans (by positivity)
+
+/-- Proposition 5, second assertion, on the same arbitrary input register. -/
+theorem finite_transfer_uniform {Y : Type} [Fintype Y] {p : Fin k → ℝ}
+    {x : Q d} (D : Instrument (Ray d) (tRays k) Y)
+    (hg : 0 < g) (hk : (2 : ℝ) ^ (g * k) ≤ (halfRank k : ℝ)) (hx : ‖x‖ = 1)
+    (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1)
+    (law : ∀ a, (∑ y, ‖D.op y x a‖ ^ 2) = ∏ i, if a i then p i else 1 - p i)
+    (he : ∀ i, p i ≤ tolerance g) (hd : 0 ≤ δ) :
+    (1 - δ ^ 2) / 5 * (2 : ℝ) ^ (g / 2 * k) ≤ (chi (Ray d) δ x : ℝ) := by
+  have h := uniform_of_product hg (fun i => (hp i).1) he (finite_transfer D hk hx hp law hd)
+  linarith
+
 variable {A Y : Type} [Fintype A] [Fintype Y] [DecidableEq A]
 
+/-- The uniform small-error consequence of Proposition 5. -/
 theorem blocks_from_half (hg : 0 < g) (hk : (2 : ℝ) ^ (g * k) ≤ (halfRank k : ℝ))
     {M : Fin k → Y → Bool → A → ℂ} {u : Fin k → Ket A}
     {S : Ket (Words k A) → Prop}
     (ht : ∀ i, IsTP (M i)) (hu : ∀ i, ‖u i‖ = 1)
     (he : ∀ i, prob (M i) (u i) true ≤ tolerance g)
     (hf : ParallelFree M S (tRays k)) (ha : Approx S r δ (tensor u)) :
-    (1 - δ ^ 2) * (2 : ℝ) ^ (g/2 * k) ≤ 5 * r := by
-  let D : Instrument S (tRays k) (Words k Y) :=
-    ⟨fun y => act (parallel M y), (parallel_tp M ht).complete, hf⟩
-  let b := EuclideanSpace.basisFun (Bits k) ℂ
-  have h := D.whole b (tensor_unit hu) (show 0 ≤ (5 : ℝ)/2^(g * k) by positivity)
-    (shift_overlap hk) ha
-  have hamb (a : Bits k) : ‖D.amp (b a) (tensor u)‖ =
-      √(prob (parallel M) (tensor u) a) := by
-    rw [← Real.sqrt_sq (norm_nonneg _), Instrument.amp_sq]
-    simp only [b, basis_coeff]
-    rfl
-  simp_rw [hamb] at h
-  rw [root_factor] at h
-  let L := ∏ i, ∑ z, √(prob (M i) (u i) z)
-  have hL : L ≤ (2 : ℝ) ^ (g / 4 * k) := by
-    rw [Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2)]
-    have hh : L ≤ ∏ _i : Fin k, (2 : ℝ) ^ (g/4) := by
-      refine Finset.prod_le_prod₀ (fun _ _ => Finset.sum_nonneg fun _ _ =>
-        Real.sqrt_nonneg _) (fun i _ => ?_)
-      have hsum := prob_total (ht i) (hu i)
-      rw [Fintype.sum_bool] at hsum ⊢
-      have h₁ := Real.sqrt_le_iff.mpr ⟨(root_margin hg).le, he i⟩
-      have h₂ : √(prob (M i) (u i) false) ≤ 1 :=
-        Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [prob_nonneg (M i) (u i) true]⟩
-      linarith
-    simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using hh
-  have hL0 : 0 ≤ L := Finset.prod_nonneg fun _ _ =>
-    Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _
-  have hbudget : L ^ 2 * 2 ^ (g/2 * k) ≤ (2 : ℝ) ^ (g*k) := by
-    apply (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hL0 hL 2)
-      (show (0 : ℝ) ≤ 2 ^ (g/2 * k) by positivity)).trans
-    rw [sq, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2),
-      ← Real.rpow_add (by norm_num : (0 : ℝ) < 2),
-      show g/4 * k + g/4 * k + g/2 * k = g*k by ring]
-  calc
-    _ ≤ ((r : ℝ) * (5 / 2 ^ (g*k)) * L ^ 2) * 2 ^ (g/2*k) :=
-      mul_le_mul_of_nonneg_right h (by positivity)
-    _ = 5 * r * ((L ^ 2 * 2 ^ (g/2*k)) / 2 ^ (g*k)) := by ring
-    _ ≤ _ := mul_le_of_le_one_right (by positivity) ((div_le_one (by positivity)).mpr hbudget)
+    (1 - δ ^ 2) * (2 : ℝ) ^ (g/2 * k) ≤ 5 * r :=
+  uniform_of_product hg (fun _ => prob_nonneg _ _ _) he (parallel_transfer hk ht hu hf ha)
 
 theorem eventually_five {c : ℝ} (hc : 0 < c) :
     ∃ m₀ : ℕ, ∀ m ≥ m₀, (5 : ℝ) ≤ 2 ^ (c * m) := by

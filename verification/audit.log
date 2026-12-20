@@ -554,3 +554,72 @@ RankTransfer.Qubits.catalytic_rate (hard : Qubits.THard) :
                                 C * ↑(chi (Qubits.blocks d m) δ (copies m x))
 RankTransfer.Qubits.all_of_half_catalytic (hard : Qubits.THard) : Qubits.AllHard
 RankTransfer.Qubits.hardness_equivalence_catalytic : Qubits.THard ↔ Qubits.AllHard
+'RankTransfer.Qubits.independent_root_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.transfer_of_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.finite_transfer_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.finite_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.finite_transfer_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.parallel_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.RankLE.copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.tensor_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Concentration.FidelityWithLoss.remove_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.t_from_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.ccz_of_t_with_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.ccz_of_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.Catalysis.ccz_from_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.rate_of_ccz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.catalytic_rate_of_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.all_of_ccz_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hardness_iff_ccz_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hardness_iff_t_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.finite_transfer_of_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.t_overlap_of_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hard_of_t_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.hard_of_ccz_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.ccz_overlap_of_t_fidelity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankTransfer.Qubits.face_catalytic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+RankTransfer.Qubits.finite_transfer {k : ℕ} {g δ : ℝ} {Y : Type} [Fintype Y] {p : Fin k → ℝ} {n : ℕ} {x : Pauli.Q n}
+  (D : Instrument (Qubits.Ray n) (Qubits.tRays k) Y) (hk : 2 ^ (g * ↑k) ≤ ↑(Qubits.halfRank k)) (hx : ‖x‖ = 1)
+  (hp : ∀ (i : Fin k), 0 ≤ p i ∧ p i ≤ 1)
+  (law : ∀ (a : Words k Bool), ∑ y, ‖((D.op y) x).ofLp a‖ ^ 2 = ∏ i, if a i = true then p i else 1 - p i) (hd : 0 ≤ δ) :
+  (1 - δ ^ 2) / 5 * ∏ i, 2 ^ g / (1 + 2 * √(p i * (1 - p i))) ≤ ↑(chi (Qubits.Ray n) δ x)
+RankTransfer.Qubits.finite_transfer_uniform {k d : ℕ} {g δ : ℝ} {Y : Type} [Fintype Y] {p : Fin k → ℝ} {x : Pauli.Q d}
+  (D : Instrument (Qubits.Ray d) (Qubits.tRays k) Y) (hg : 0 < g) (hk : 2 ^ (g * ↑k) ≤ ↑(Qubits.halfRank k))
+  (hx : ‖x‖ = 1) (hp : ∀ (i : Fin k), 0 ≤ p i ∧ p i ≤ 1)
+  (law : ∀ (a : Words k Bool), ∑ y, ‖((D.op y) x).ofLp a‖ ^ 2 = ∏ i, if a i = true then p i else 1 - p i)
+  (he : ∀ (i : Fin k), p i ≤ Qubits.tolerance g) (hd : 0 ≤ δ) :
+  (1 - δ ^ 2) / 5 * 2 ^ (g / 2 * ↑k) ≤ ↑(chi (Qubits.Ray d) δ x)
+RankTransfer.Concentration.FidelityWithLoss.remove_loss {A : Type} [Fintype A] {T : Family A} {τ : Ket A} {q C : ℝ}
+  (h : Concentration.FidelityWithLoss T τ q C) (hC : 1 ≤ C) (hq : 0 ≤ q)
+  (ht : ∀ (n j : ℕ) (u : Fin n → Ket (Words j A)), (∀ (i : Fin n), T j (u i)) → grouped T n j (tensor u)) :
+  Concentration.Fidelity T τ q
+RankTransfer.Qubits.Catalysis.ccz_of_t {q : ℝ} (hq : 0 ≤ q) (hq₁ : q ≤ 1)
+  (hf : Concentration.Fidelity Qubits.Ray Qubits.magic q) :
+  Concentration.Fidelity (Qubits.blocks 3) Concentration.ccz (q ^ 2)
+RankTransfer.Qubits.hardness_iff_t_overlap :
+  Qubits.THard ↔ ∃ q, 0 < q ∧ q < 1 ∧ Concentration.Fidelity Qubits.Ray Qubits.magic q
+RankTransfer.Qubits.hardness_iff_ccz_overlap :
+  Qubits.THard ↔ ∃ q, 0 < q ∧ q < 1 ∧ Concentration.Fidelity (Qubits.blocks 3) Concentration.ccz q
+RankTransfer.Qubits.catalytic_rate_of_exponent {g : ℝ} (hg : 0 < g) {k₀ : ℕ}
+  (hk : ∀ k ≥ k₀, 2 ^ (g * ↑k) ≤ ↑(Qubits.halfRank k)) (d : ℕ) :
+  0 < d →
+    ∀ (x : Pauli.Q d),
+      ‖x‖ = 1 →
+        ¬Qubits.Ray d x →
+          ∃ p,
+            0 < p ∧
+              p ≤ 1 ∧
+                ∀ (m : ℕ) (δ : ℝ),
+                  0 ≤ δ →
+                    δ < 1 →
+                      (1 - δ ^ 2) * (1 - p * (1 - 2 ^ (-2 * g)))⁻¹ ^ (m / 8) ≤ ↑(chi (Qubits.blocks d m) δ (copies m x))
+RankTransfer.Qubits.finite_transfer_of_exponent {g δ : ℝ} {k₀ k n : ℕ} {Y : Type} [Fintype Y] {p : Fin k → ℝ}
+  {x : Pauli.Q n} (D : Instrument (Qubits.Ray n) (Qubits.tRays k) Y) (hg : 0 < g)
+  (h : ∀ l ≥ k₀, 2 ^ (g * ↑l) ≤ ↑(Qubits.halfRank l)) (hk : 0 < k) (hx : ‖x‖ = 1)
+  (hp : ∀ (i : Fin k), 0 ≤ p i ∧ p i ≤ 1)
+  (law : ∀ (a : Words k Bool), ∑ y, ‖((D.op y) x).ofLp a‖ ^ 2 = ∏ i, if a i = true then p i else 1 - p i) (hd : 0 ≤ δ) :
+  (1 - δ ^ 2) * ∏ i, 2 ^ g / (1 + 2 * √(p i * (1 - p i))) ≤ ↑(chi (Qubits.Ray n) δ x)
+RankTransfer.Qubits.ccz_overlap_of_t_fidelity (seed : Qubits.TFidelity) :
+  Concentration.Fidelity (Qubits.blocks 3) Concentration.ccz (2 ^ (-(6806 / 1000000)))
+RankTransfer.Qubits.face_catalytic_bound (seed : Qubits.TFidelity) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hl : δ < 1) :
+  (1 - δ ^ 2) * (1001396 / 1000000) ^ (m / 8) ≤ ↑(chi (Qubits.blocks 1 m) δ (copies m Concentration.faceKet))

@@ -1,6 +1,6 @@
 import RankTransfer
 
-/- Additional checks independent of the original statement lock. -/
+/- Concrete claims covered by the separate v1 digest. -/
 open RankTransfer RankTransfer.Pauli RankTransfer.Qubits RankTransfer.Products
 open RankTransfer.Concentration
 open scoped InnerProductSpace
@@ -14,6 +14,65 @@ example : ¬ Ray 1 (copies 1 magic) := t_nonstabilizer pauli_laws
 example : AllHard → THard := half_of_all_concrete
 example (realize : ∀ d, SteaneImplementation d) : THard ↔ AllHard :=
   hardness_iff_concrete realize
+
+-- Proposition 5. The distribution factors on x, with no condition on the approximant.
+section Finite
+variable {n k : ℕ} {g δ : ℝ} {p : Fin k → ℝ} {Y : Type} [Fintype Y] {x : Q n}
+    (D : Instrument (Ray n) (tRays k) Y) (hx : ‖x‖ = 1)
+    (hp : ∀ i, 0 ≤ p i ∧ p i ≤ 1)
+    (law : ∀ a, (∑ y, ‖D.op y x a‖ ^ 2) = ∏ i, if a i then p i else 1 - p i)
+    (hd : 0 ≤ δ)
+include hx hp law hd
+
+example (hk : (2 : ℝ) ^ (g*k) ≤ (chi (Ray k) (1/2) (copies k magic) : ℝ)) :
+    (1 - δ^2) / 5 * (∏ i, (2 : ℝ)^g / (1 + 2 * Real.sqrt (p i * (1 - p i)))) ≤
+      (chi (Ray n) δ x : ℝ) :=
+  finite_transfer D hk hx hp law hd
+
+example (hg : 0 < g)
+    (hk : (2 : ℝ) ^ (g*k) ≤ (chi (Ray k) (1/2) (copies k magic) : ℝ))
+    (he : ∀ i, p i ≤ ((2 : ℝ) ^ (g / 4) - 1)^2) :
+    (1 - δ^2) / 5 * (2 : ℝ) ^ (g / 2 * k) ≤ (chi (Ray n) δ x : ℝ) :=
+  finite_transfer_uniform D hg hk hx hp law he hd
+
+-- Stronger hypothesis across lengths removes the factor five.
+example (hg : 0 < g) {k₀ : ℕ}
+    (h : ∀ l ≥ k₀, (2 : ℝ) ^ (g*l) ≤ (chi (Ray l) (1/2) (copies l magic) : ℝ))
+    (hk : 0 < k) :
+    (1 - δ^2) * (∏ i, (2 : ℝ)^g / (1 + 2 * Real.sqrt (p i * (1 - p i)))) ≤
+      (chi (Ray n) δ x : ℝ) :=
+  finite_transfer_of_exponent D hg h hk hx hp law hd
+
+end Finite
+
+-- Decay at any exponential rate is equivalent to fixed-error hardness.
+example : THard ↔ ∃ q : ℝ, 0 < q ∧ q < 1 ∧
+    ∀ j : ℕ, 0 < j → ∀ r : ℕ, ∀ v, RankLE (Ray j) r v →
+      ‖⟪copies j magic, v⟫_ℂ‖ ^ 2 ≤ (r : ℝ) * q^j * ‖v‖ ^ 2 :=
+  hardness_iff_t_overlap
+
+example : THard ↔ ∃ q : ℝ, 0 < q ∧ q < 1 ∧
+    ∀ j : ℕ, 0 < j → ∀ r : ℕ, ∀ v, RankLE (blocks 3 j) r v →
+      ‖⟪copies j ccz, v⟫_ℂ‖ ^ 2 ≤ (r : ℝ) * q^j * ‖v‖ ^ 2 :=
+  hardness_iff_ccz_overlap
+
+example {q : ℝ} (hq : 0 ≤ q) (hq₁ : q ≤ 1) (hf : Fidelity Ray magic q) :
+    Fidelity (blocks 3) ccz (q^2) := Catalysis.ccz_of_t hq hq₁ hf
+
+example {g : ℝ} (hg : 0 < g) {k₀ : ℕ}
+    (h : ∀ l ≥ k₀, (2 : ℝ) ^ (g*l) ≤ (chi (Ray l) (1/2) (copies l magic) : ℝ)) :
+    ∀ (d : ℕ), 0 < d → ∀ x : Q d, ‖x‖ = 1 → ¬ Ray d x →
+      ∃ p : ℝ, 0 < p ∧ p ≤ 1 ∧ ∀ m : ℕ, ∀ δ : ℝ, 0 ≤ δ → δ < 1 →
+        (1 - δ^2) * (1 - p * (1 - (2 : ℝ)^(-2*g)))⁻¹ ^ (m / 8) ≤
+          (chi (blocks d m) δ (copies m x) : ℝ) := catalytic_rate_of_exponent hg h
+
+example : TFidelity → THard := hard_of_t_fidelity
+example : CCZFidelity → THard := hard_of_ccz_fidelity
+
+example (seed : TFidelity) (m : ℕ) {δ : ℝ} (hd : 0 ≤ δ) (hl : δ < 1) :
+    (1 - δ^2) * (1001396 / 1000000 : ℝ) ^ (m / 8) ≤
+      (chi (blocks 1 m) δ (copies m faceKet) : ℝ) :=
+  face_catalytic_bound seed m hd hl
 
 -- The complete circuit and the two directions of Theorem 1.
 example : ∀ d, SteaneImplementation d := steane_implementation

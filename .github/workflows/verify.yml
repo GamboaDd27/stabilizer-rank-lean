@@ -21,6 +21,10 @@ jobs:
           use-github-cache: false
       - name: Check the proofs and audit
         run: bash verify.sh
+      - name: Replay the concrete export in a fresh Lean kernel
+        run: |
+          python3 verification/export.py --concrete "$RUNNER_TEMP/concrete.ndjson"
+          "$(lean --print-prefix)/bin/leanchecker" --from-export "$RUNNER_TEMP/concrete.ndjson"
   matrix:
     runs-on: ubuntu-latest
     timeout-minutes: 10

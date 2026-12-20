@@ -59,6 +59,20 @@ private theorem overlap_sum (T : Trial (Source j) (Bits l))
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg b)).mpr ?_ |>.trans_eq (EuclideanSpace.norm_sq_eq b)
   simpa [ha] using norm_inner_le_norm (𝕜 := ℂ) a b
 
+/-- One catalyst gives a single factor of two for the entire batch.
+The extra output T contributes a factor q, which we bound by one. -/
+theorem ccz_of_t_with_loss {q : ℝ} (hq : 0 ≤ q) (hq₁ : q ≤ 1)
+    (hf : Fidelity Ray magic q) : FidelityWithLoss (blocks 3) ccz (q^2) 2 := by
+  intro j _ r v hv
+  obtain ⟨T,hT⟩ := chain j
+  refine (overlap_sum T hT v).trans ?_
+  refine (Finset.sum_le_sum fun y _ =>
+    hf (2*j+1) (by omega) _ _ (branch_rank _ (T.free y) hv)).trans ?_
+  rw [← Finset.mul_sum, T.tp.complete, joint_norm, Nat.cast_add, pow_succ, pow_mul]
+  have h := mul_le_of_le_one_right (pow_nonneg (pow_nonneg hq 2) j) hq₁
+  rw [← two_mul]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h (by positivity)) (sq_nonneg _)
+
 theorem ccz_from_half {r : ℕ} {v : Ket (Words j Triple)} (hv : RankLE (blocks 3 j) r v) :
     ‖⟪copies j ccz,v⟫_ℂ‖^2 * halfRank (2*j+1) ≤ 10 * (r : ℝ) * ‖v‖^2 := by
   obtain ⟨T,hT⟩ := chain j

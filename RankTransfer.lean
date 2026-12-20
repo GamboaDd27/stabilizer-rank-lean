@@ -11,3 +11,4 @@ public import RankTransfer.MainResults
 public import RankTransfer.ProductCorollaries
 public import RankTransfer.FaceTrials
 public import RankTransfer.CatalyticTransfer
+public import RankTransfer.OverlapConsequences

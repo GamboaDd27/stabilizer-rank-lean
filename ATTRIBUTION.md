@@ -4,7 +4,7 @@
 
 **David Fernando Gamboa Salazar** · [ORCID 0009-0002-0052-8764](https://orcid.org/0009-0002-0052-8764)
 
-The [manuscript](paper/main.pdf) and this repository present a fixed-error reduction, an average-infidelity criterion for products and two estimates for the face-center state. The [citation file](CITATION.cff) identifies the software. The code uses the [Apache License 2.0](LICENSE).
+The [manuscript](paper/main.pdf) and this repository present a fixed-error reduction, an average-infidelity criterion for products and two estimates for the face-center state. The [Lean addendum](paper/lean-addendum.md) combines the T estimate with exact concentration, catalysis and tensor powering to give a third bound. The [citation file](CITATION.cff) identifies the software. The code uses the [Apache License 2.0](LICENSE).
 
 ## Mathematical ingredients
 

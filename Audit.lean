@@ -257,3 +257,39 @@ open RankTransfer
 #check Qubits.catalytic_rate
 #check Qubits.all_of_half_catalytic
 #check Qubits.hardness_equivalence_catalytic
+
+-- Proposition 5, tensor powers and the overlap criteria.
+#print axioms Qubits.independent_root_sq
+#print axioms Qubits.transfer_of_overlap
+#print axioms Qubits.finite_transfer_rank
+#print axioms Qubits.finite_transfer
+#print axioms Qubits.finite_transfer_uniform
+#print axioms Qubits.parallel_transfer
+#print axioms RankLE.copies
+#print axioms Qubits.tensor_blocks
+#print axioms Concentration.FidelityWithLoss.remove_loss
+#print axioms Qubits.Catalysis.t_from_exponent
+#print axioms Qubits.Catalysis.ccz_of_t_with_loss
+#print axioms Qubits.Catalysis.ccz_of_t
+#print axioms Qubits.Catalysis.ccz_from_exponent
+#print axioms Qubits.rate_of_ccz
+#print axioms Qubits.catalytic_rate_of_exponent
+#print axioms Qubits.all_of_ccz_overlap
+#print axioms Qubits.hardness_iff_ccz_overlap
+#print axioms Qubits.hardness_iff_t_overlap
+#print axioms Qubits.finite_transfer_of_exponent
+#print axioms Qubits.t_overlap_of_fidelity
+#print axioms Qubits.hard_of_t_fidelity
+#print axioms Qubits.hard_of_ccz_fidelity
+#print axioms Qubits.ccz_overlap_of_t_fidelity
+#print axioms Qubits.face_catalytic_bound
+#check Qubits.finite_transfer
+#check Qubits.finite_transfer_uniform
+#check Concentration.FidelityWithLoss.remove_loss
+#check Qubits.Catalysis.ccz_of_t
+#check Qubits.hardness_iff_t_overlap
+#check Qubits.hardness_iff_ccz_overlap
+#check Qubits.catalytic_rate_of_exponent
+#check Qubits.finite_transfer_of_exponent
+#check Qubits.ccz_overlap_of_t_fidelity
+#check Qubits.face_catalytic_bound

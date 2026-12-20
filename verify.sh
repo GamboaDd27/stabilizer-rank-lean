@@ -22,13 +22,14 @@ trap 'rm -f "$out"' EXIT
 "${lake_cmd[@]}" env lean -DwarningAsError=true Audit.lean | tee "$out"
 python3 verification/check_audit.py "$out"
 
-# The lock fixes the review text. Lean checks its statements against the library.
+# Preserve the original review text and check the concrete claims independently.
+locks=(verification/statement_lock.sha256 verification/concrete-v1.sha256)
 if command -v sha256sum >/dev/null 2>&1; then
-  sha256sum -c verification/statement_lock.sha256
+  sha256sum -c "${locks[@]}"
 else
-  shasum -a 256 -c verification/statement_lock.sha256
+  shasum -a 256 -c "${locks[@]}"
 fi
 "${lake_cmd[@]}" env lean -DwarningAsError=true verification/Statements.lean
 echo "Checked five paper statements and two examples."
 "${lake_cmd[@]}" env lean -DwarningAsError=true verification/ConcreteStatements.lean
-echo "Checked Steane preparation, the main equivalence, the product criteria, both corollaries, general CCZ concentration and catalysis."
+echo "Checked concrete statements, including finite transfer, overlap criteria and catalytic rates."
